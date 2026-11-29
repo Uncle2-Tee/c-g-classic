@@ -1,0 +1,88 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
+import ImageUploader, { UploadedProductImage } from "@/src/components/ImageUploader";
+
+type CategoryOption = { id: string; name: string };
+type ProductColorInput = { name: string; hexCode: string };
+type InitialProduct = {
+  id: string;
+  name: string;
+  description: string;
+  priceGhs: string;
+  categoryId: string;
+  isFeatured: boolean;
+  isNew: boolean;
+  inStock: boolean;
+  colors: ProductColorInput[];
+  sizes: string[];
+  images: UploadedProductImage[];
+};
+
+export default function ProductForm({ categories, initialProduct }: { categories: CategoryOption[]; initialProduct?: InitialProduct }) {
+  const router = useRouter();
+  const [name, setName] = useState(initialProduct?.name ?? "");
+  const [description, setDescription] = useState(initialProduct?.description ?? "");
+  const [priceGhs, setPriceGhs] = useState(initialProduct?.priceGhs ?? "");
+  const [categoryId, setCategoryId] = useState(initialProduct?.categoryId ?? categories[0]?.id ?? "");
+  const [colors, setColors] = useState<ProductColorInput[]>(initialProduct?.colors.length ? initialProduct.colors : [{ name: "", hexCode: "" }]);
+  const [sizesText, setSizesText] = useState(initialProduct?.sizes.join(", ") ?? "38, 40, 42, 44, 46");
+  const [images, setImages] = useState<UploadedProductImage[]>(initialProduct?.images ?? []);
+  const [isFeatured, setIsFeatured] = useState(initialProduct?.isFeatured ?? false);
+  const [isNew, setIsNew] = useState(initialProduct?.isNew ?? true);
+  const [inStock, setInStock] = useState(initialProduct?.inStock ?? true);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  function updateColor(index: number, key: keyof ProductColorInput, value: string) {
+    setColors((current) => current.map((color, i) => i === index ? { ...color, [key]: value } : color));
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setSaving(true);
+    try {
+      const response = await fetch(initialProduct ? `/api/products/${initialProduct.id}` : "/api/products", {
+        method: initialProduct ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name, description, priceGhs, categoryId, isFeatured, isNew, inStock,
+          colors: colors.filter((color) => color.name.trim()),
+          sizes: sizesText.split(",").map((size) => size.trim()).filter(Boolean),
+          images,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not save the product.");
+      router.push("/admin/products");
+      router.refresh();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not save the product.");
+      setSaving(false);
+    }
+  }
+
+  return <form onSubmit={submit} className="space-y-8">
+    <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="space-y-6">
+        <label className="block space-y-2"><span className="text-xs font-medium uppercase tracking-wider">Product name</span><input required maxLength={160} value={name} onChange={(event) => setName(event.target.value)} className="w-full border border-[#ddd8cd] bg-white px-4 py-3 text-sm text-[#171717] outline-none placeholder:text-[#89857e] focus:border-[#a88851]" placeholder="e.g. The Executive Three-Piece Suit" /></label>
+        <label className="block space-y-2"><span className="text-xs font-medium uppercase tracking-wider">Description</span><textarea required rows={6} value={description} onChange={(event) => setDescription(event.target.value)} className="w-full resize-y border border-[#ddd8cd] bg-white px-4 py-3 text-sm text-[#171717] outline-none placeholder:text-[#89857e] focus:border-[#a88851]" placeholder="Describe the fabric, cut, and occasion." /></label>
+        <ImageUploader colors={colors.map((color) => color.name.trim()).filter(Boolean)} onChange={setImages} initialImages={initialProduct?.images} deferExistingDeletes={Boolean(initialProduct)} />
+      </div>
+      <aside className="h-fit space-y-5 border border-[#e7e3db] bg-white p-5">
+        <label className="block space-y-2"><span className="text-xs font-medium uppercase tracking-wider">Price (GH₵)</span><input required type="number" min="0.01" step="0.01" value={priceGhs} onChange={(event) => setPriceGhs(event.target.value)} className="w-full border border-[#ddd8cd] px-3 py-3 text-sm" placeholder="2850.00" /></label>
+        <label className="block space-y-2"><span className="text-xs font-medium uppercase tracking-wider">Category</span><select required value={categoryId} onChange={(event) => setCategoryId(event.target.value)} className="w-full border border-[#ddd8cd] bg-white px-3 py-3 text-sm"><option value="" disabled>Select a category</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+        <div className="space-y-3 border-t border-[#eeeae2] pt-5">
+          <div className="flex items-center justify-between"><span className="text-xs font-medium uppercase tracking-wider">Available colours</span><button type="button" onClick={() => setColors((current) => [...current, { name: "", hexCode: "" }])} className="text-xs underline">Add colour</button></div>
+          {colors.map((color, index) => <div key={index} className="flex gap-2"><input value={color.name} onChange={(event) => updateColor(index, "name", event.target.value)} className="min-w-0 flex-1 border border-[#ddd8cd] px-3 py-2 text-xs" placeholder="Navy Blue" aria-label="Colour name" /><input value={color.hexCode} onChange={(event) => updateColor(index, "hexCode", event.target.value)} className="w-24 border border-[#ddd8cd] px-2 py-2 text-xs" placeholder="#10243A" aria-label="Colour hex code" />{colors.length > 1 && <button type="button" onClick={() => setColors((current) => current.filter((_, i) => i !== index))} className="px-1 text-xs text-[#77736b]" aria-label="Remove colour">×</button>}</div>)}
+        </div>
+        <label className="block space-y-2"><span className="text-xs font-medium uppercase tracking-wider">Sizes</span><input value={sizesText} onChange={(event) => setSizesText(event.target.value)} className="w-full border border-[#ddd8cd] px-3 py-3 text-sm" placeholder="38, 40, 42, 44" /><span className="block text-[11px] text-[#77736b]">Separate sizes with commas.</span></label>
+        <div className="space-y-3 border-t border-[#eeeae2] pt-5">{([[isFeatured, setIsFeatured, "Featured product"], [isNew, setIsNew, "Mark as new"], [inStock, setInStock, "In stock"]] as const).map(([checked, setter, label]) => <label key={label} className="flex items-center gap-3 text-xs"><input type="checkbox" checked={checked} onChange={(event) => setter(event.target.checked)} className="accent-[#a88851]" />{label}</label>)}</div>
+      </aside>
+    </div>
+    {error && <p role="alert" className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
+    <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#e7e3db] pt-5"><p className="text-xs text-[#77736b]">Photos still uploading will not be included until their upload finishes.</p><button disabled={saving || categories.length === 0} className="bg-[#1b1b1a] px-7 py-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-white disabled:cursor-not-allowed disabled:opacity-50">{saving ? "Saving product…" : initialProduct ? "Save changes" : "Save product"}</button></div>
+  </form>;
+}
