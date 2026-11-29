@@ -5,21 +5,29 @@ Premium suit catalogue with WhatsApp ordering and a protected admin area for pro
 ## Stack
 
 - Next.js App Router and TypeScript
-- Prisma ORM with MySQL
+- Prisma ORM with Supabase PostgreSQL
 - NextAuth credentials login
 - Cloudinary image uploads
 - Tailwind CSS
 
 ## Run locally
 
-1. Install Node.js 22 or newer and MySQL.
-2. Copy `.env.example` to `.env` and enter the local MySQL credentials and app secrets.
-3. Create the `cg_classic` database and a separate `cg_classic_shadow` database for local Prisma development.
-4. In the project directory, run:
+1. Install Node.js 22 or newer and create a Supabase project.
+2. Copy `.env.example` to `.env` and enter the Supabase PostgreSQL connection string and app secrets.
+3. Use the direct Supabase database connection (port `5432`) for Prisma migrations.
+4. From the workspace root (`CG-Classic`), run:
 
    ```sh
+   npm install --prefix cg-classic-suits
+   npm run dev
+   ```
+
+   To run from inside the application directory instead:
+
+   ```sh
+   cd cg-classic-suits
    npm install
-   npx prisma migrate dev --name init
+   npx prisma migrate deploy
    npm run db:seed
    npm run dev
    ```
@@ -32,13 +40,12 @@ This is a full-stack Next.js app. Deploy it to a Node.js host with Next.js suppo
 
 1. Create a Git repository for this project and push it to GitHub, GitLab, or Bitbucket. Do not commit `.env` or any credentials.
 2. In Netlify, import that repository. Netlify detects Next.js automatically. Use the project root as the base directory, `npm run build` as the build command, and leave the publish directory unset.
-3. Create a **hosted MySQL** database. Do not use `localhost` or a database on a personal computer: the deployed website runs on the hosting provider and cannot reach it. Create the database schema with `npx prisma migrate deploy` from a trusted terminal after configuring the production connection string.
+3. Create a **Supabase PostgreSQL** database. Configure `DATABASE_URL` with the direct Supabase connection (port `5432`) before applying migrations. A pooled connection (port `6543`) can be used for the application runtime.
 4. Add these environment variables in the hosting dashboard for the production deploy:
 
    | Variable | Value |
    | --- | --- |
-   | `DATABASE_URL` | Hosted MySQL connection URL, including any TLS options required by the database provider |
-   | `SHADOW_DATABASE_URL` | A separate hosted MySQL database URL required by this Prisma schema; never point it at the production database |
+   | `DATABASE_URL` | Supabase PostgreSQL connection URL |
    | `NEXTAUTH_URL` | The public site URL, such as `https://your-domain.example` |
    | `NEXTAUTH_SECRET` | A long, random secret unique to production |
    | `ADMIN_INITIAL_PASSWORD` | A strong, unique password used only when creating/resetting the seeded admin |
@@ -55,8 +62,8 @@ Environment variables must be set in the hosting dashboard as well as any local 
 
 ## Deployment notes
 
-- The app currently uses MySQL through Prisma. A managed, internet-reachable MySQL database is required for production.
-- Cloudinary is already the image host; uploaded image URLs are stored in MySQL.
+- The app uses Supabase PostgreSQL through Prisma. A hosted, internet-reachable PostgreSQL database is required for production.
+- Cloudinary is already the image host; uploaded image URLs are stored in PostgreSQL.
 - Database migrations are stored in `prisma/migrations`. Use `prisma migrate deploy` for production; use `prisma migrate dev` only for local development.
 - `prisma/seed.ts` is for initial catalogue/admin setup and is not part of the hosting build.
 - The build command is `npm run build` (`prisma generate && next build`).
