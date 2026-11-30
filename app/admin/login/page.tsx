@@ -31,7 +31,7 @@ export default function AdminLoginPage() {
         return;
       }
 
-      window.location.assign(result.url ?? "/admin");
+      window.location.assign("/admin");
     } catch {
       setError("Sign in is temporarily unavailable. Please try again.");
       setIsSubmitting(false);
