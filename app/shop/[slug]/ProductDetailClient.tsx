@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useState, type TouchEvent } from "react";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, MessageCircle, ShieldCheck } from "lucide-react";
 import { getProductWhatsAppMessage } from "@/src/lib/whatsapp";
+import SiteHeader from "@/src/components/SiteHeader";
 
 type ProductDetail = {
   id: string;
@@ -66,18 +67,7 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
 
   return (
     <main className="min-h-screen bg-[#f5f3ee] text-[#171717]">
-      <header className="border-b border-black/10">
-        <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
-          <Link href="/" className="flex items-center gap-3" aria-label="C&G Classic home">
-            <span className="flex h-10 w-10 items-center justify-center border border-[#a88851] font-serif text-[13px] tracking-[-0.08em] text-[#8d7041]">C&G</span>
-            <span>
-              <span className="block text-[12px] font-semibold tracking-[0.26em]">C&G CLASSIC</span>
-              <span className="mt-1 block text-[9px] tracking-[0.24em] text-black/50">MENSWEAR · ACCRA</span>
-            </span>
-          </Link>
-          <Link href="/shop" className="text-[9px] uppercase tracking-[0.17em] text-black/60 transition hover:text-[#927447]">All collections</Link>
-        </div>
-      </header>
+      <SiteHeader />
 
       <div className="mx-auto max-w-[1320px] px-5 pb-16 pt-7 sm:px-8 sm:pb-24 sm:pt-10 lg:px-12">
         <nav aria-label="Breadcrumb" className="mb-7 flex items-center gap-2 text-[9px] uppercase tracking-[0.16em] text-black/45">

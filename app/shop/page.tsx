@@ -5,6 +5,8 @@ import { prisma } from "@/src/lib/db";
 import { generateWhatsAppLink } from "@/src/lib/whatsapp";
 import ProductCard from "@/src/components/ProductCard";
 import CollectionGallery from "@/src/components/CollectionGallery";
+import SiteFooter from "@/src/components/SiteFooter";
+import SiteHeader from "@/src/components/SiteHeader";
 
 type ShopSearchParams = {
   q?: string;
@@ -118,21 +120,7 @@ export default async function ShopPage({
 
   return (
     <main className="min-h-screen bg-[#f5f3ee] text-[#171717]">
-      <header className="border-b border-black/10 bg-[#f5f3ee]">
-        <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
-          <Link href="/" className="flex items-center gap-3" aria-label="C&G Classic home">
-            <span className="flex h-10 w-10 items-center justify-center border border-[#a88851] font-serif text-[13px] tracking-[-0.08em] text-[#8d7041]">C&G</span>
-            <span>
-              <span className="block text-[12px] font-semibold tracking-[0.26em]">C&G CLASSIC</span>
-              <span className="mt-1 block text-[9px] tracking-[0.24em] text-black/50">MENSWEAR · ACCRA</span>
-            </span>
-          </Link>
-          <nav className="flex items-center gap-5 sm:gap-8" aria-label="Shop navigation">
-            <Link href="/" className="hidden text-[10px] uppercase tracking-[0.16em] text-black/60 transition hover:text-[#927447] sm:block">Home</Link>
-            <a href={generalEnquiry} target="_blank" rel="noreferrer" className="bg-[#171717] px-4 py-3 text-[9px] uppercase tracking-[0.15em] text-white transition hover:bg-[#8d7041] sm:px-5 sm:text-[10px]">WhatsApp us</a>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader activePath="/shop" />
 
       <section className="mx-auto max-w-[1440px] px-5 pb-8 pt-12 sm:px-8 sm:pb-10 sm:pt-16 lg:px-12">
         <Link href="/" className="mb-7 inline-flex items-center gap-2 text-[9px] uppercase tracking-[0.18em] text-black/50 transition hover:text-[#927447]">
@@ -240,6 +228,7 @@ export default async function ShopPage({
           </>
         )}
       </section>
+      <SiteFooter />
     </main>
   );
 }
