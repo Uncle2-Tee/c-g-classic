@@ -7,23 +7,24 @@ loadEnvConfig(process.cwd());
 const prisma = new PrismaClient();
 
 async function main() {
-  const initialAdminPassword = process.env.ADMIN_INITIAL_PASSWORD;
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD;
 
-  if (!initialAdminPassword) {
-    throw new Error("Set ADMIN_INITIAL_PASSWORD before running the seed.");
+  if (!adminEmail || !adminPassword) {
+    throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD before running the seed.");
   }
 
-  const hashedPassword = await bcrypt.hash(initialAdminPassword, 12);
+  const hashedPassword = await bcrypt.hash(adminPassword, 12);
 
   await prisma.adminUser.upsert({
-    where: { email: "admin@cgclassic.com" },
+    where: { email: adminEmail },
     update: {
       name: "C&G Admin",
       password: hashedPassword,
     },
     create: {
       name: "C&G Admin",
-      email: "admin@cgclassic.com",
+      email: adminEmail,
       password: hashedPassword,
     },
   });

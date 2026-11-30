@@ -32,7 +32,7 @@ Premium suit catalogue with WhatsApp ordering and a protected admin area for pro
    npm run dev
    ```
 
-5. Open `http://localhost:3000`. The seed creates the admin account `admin@cgclassic.com`; set its password through `ADMIN_INITIAL_PASSWORD` before seeding.
+5. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, then run `npm run db:seed` to create or update the admin login. Open `http://localhost:3000` after seeding.
 
 ## Deploy to Netlify
 
@@ -48,7 +48,8 @@ This is a full-stack Next.js app. Deploy it to a Node.js host with Next.js suppo
    | `DATABASE_URL` | Supabase PostgreSQL connection URL |
    | `NEXTAUTH_URL` | The public site URL, such as `https://your-domain.example` |
    | `NEXTAUTH_SECRET` | A long, random secret unique to production |
-   | `ADMIN_INITIAL_PASSWORD` | A strong, unique password used only when creating/resetting the seeded admin |
+   | `ADMIN_EMAIL` | Email address used for the seeded admin login |
+   | `ADMIN_PASSWORD` | Strong, unique password used when creating/resetting the seeded admin |
    | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
    | `CLOUDINARY_API_KEY` | Cloudinary API key |
    | `CLOUDINARY_API_SECRET` | Cloudinary API secret |
@@ -56,7 +57,7 @@ This is a full-stack Next.js app. Deploy it to a Node.js host with Next.js suppo
    | `NEXT_PUBLIC_DEVELOPER_EMAIL` | Optional public footer contact email |
 
 5. Apply the initial schema to the hosted database with `npx prisma migrate deploy`, then create the first admin and default catalogue data with `npm run db:seed`. Run the seed only once for initial setup; it updates the seeded admin password and sample records when run again.
-6. Trigger the Netlify deploy and open the site URL. Confirm the catalogue, WhatsApp links, `/admin/login`, and an image upload. The admin login is `admin@cgclassic.com` with the password set in `ADMIN_INITIAL_PASSWORD` when the seed was run.
+6. Trigger the Netlify deploy and open the site URL. Confirm the catalogue, WhatsApp links, `/admin/login`, and an image upload. The admin signs in with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` values used when the seed was run.
 
 Environment variables must be set in the hosting dashboard as well as any local `.env` file. Keep database and Cloudinary secrets server-side; only the two `NEXT_PUBLIC_...` values are intended to be public.
 
