@@ -13,7 +13,7 @@ Premium suit catalogue with WhatsApp ordering and a protected admin area for pro
 ## Run locally
 
 1. Install Node.js 22 or newer and create a Supabase project.
-2. Copy `.env.example` to `.env` and enter the Supabase PostgreSQL connection string and app secrets.
+2. Copy `.env.example` to `.env` and enter the Supabase PostgreSQL connection string, app secrets, and Cloudinary credentials. Cloudinary is required for product image uploads.
 3. Use the direct Supabase database connection (port `5432`) for Prisma migrations.
 4. From the workspace root (`CG-Classic`), run:
 
@@ -32,7 +32,7 @@ Premium suit catalogue with WhatsApp ordering and a protected admin area for pro
    npm run dev
    ```
 
-5. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, then run `npm run db:seed` to create or update the admin login. Open `http://localhost:3000` after seeding.
+5. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, then run `npm run db:seed` to create or update the admin login. Restart `npm run dev` after changing `.env`, then open `http://localhost:3000`.
 
 ## Deploy to Netlify
 
