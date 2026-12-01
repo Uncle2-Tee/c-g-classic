@@ -18,6 +18,9 @@ export default function AdminSidebar() {
       <Link href="/admin/categories" prefetch={false} className="mt-1 border-l-2 border-transparent px-3 py-3 text-[10px] uppercase tracking-[0.14em] text-white/70 transition hover:border-[#c4a36d] hover:bg-white/5 hover:text-white">
         Categories
       </Link>
+      <Link href="/admin/account" prefetch={false} className="mt-1 border-l-2 border-transparent px-3 py-3 text-[10px] uppercase tracking-[0.14em] text-white/70 transition hover:border-[#c4a36d] hover:bg-white/5 hover:text-white">
+        Account
+      </Link>
       <div className="mt-auto border-t border-white/15 pt-5">
         <p className="mb-4 text-[9px] text-white/40">Administrator account</p>
         <SignOutButton />

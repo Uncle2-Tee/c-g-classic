@@ -61,6 +61,12 @@ This is a full-stack Next.js app. Deploy it to a Node.js host with Next.js suppo
 
 Environment variables must be set in the hosting dashboard as well as any local `.env` file. Keep database and Cloudinary secrets server-side; only the two `NEXT_PUBLIC_...` values are intended to be public.
 
+## Admin account
+
+After signing in, use **Admin → Account** (`/admin/account`) to update the admin email and/or password. The current password is required to save changes, and a new password must be at least 12 characters. You will be signed out after the update and must sign in again with the updated credentials.
+
+The admin email and password are stored in the database. Changing `ADMIN_EMAIL` or `ADMIN_PASSWORD` in the hosting dashboard does not change an existing login; those variables are used by the seed script to create or update its configured admin account.
+
 ## Deployment notes
 
 - The app uses Supabase PostgreSQL through Prisma. A hosted, internet-reachable PostgreSQL database is required for production.
