@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import { prisma } from "@/src/lib/db";
+import { getProductCode } from "@/src/lib/products";
 import ProductDetailClient from "./ProductDetailClient";
 
 export default async function ProductDetailPage({
@@ -15,7 +16,6 @@ export default async function ProductDetailPage({
     product = await prisma.product.findUnique({
       where: { slug: params.slug },
       include: {
-        category: { select: { name: true } },
         colors: { orderBy: { name: "asc" } },
         sizes: { orderBy: { name: "asc" } },
         images: { orderBy: [{ isMain: "desc" }, { id: "asc" }] },
@@ -42,17 +42,24 @@ export default async function ProductDetailPage({
       product={{
         id: product.id,
         slug: product.slug,
+        productCode: getProductCode(product.slug),
         name: product.name,
         description: product.description,
+        includedGarments: product.includedGarments,
+        fabricComposition: product.fabricComposition,
+        fit: product.fit,
+        countryOfManufacture: product.countryOfManufacture,
         priceGhs: product.priceGhs.toNumber(),
         inStock: product.inStock,
-        category: product.category.name,
+        garmentType: product.garmentType,
+        videoUrl: product.videoUrl,
         colors: product.colors.map(({ id, name, hexCode }) => ({ id, name, hexCode })),
         sizes: product.sizes.map(({ id, name }) => ({ id, name })),
-        images: product.images.map(({ id, url, isMain, colorId }) => ({
+        images: product.images.map(({ id, url, isMain, label, colorId }) => ({
           id,
           url,
           isMain,
+          label,
           colorId,
         })),
       }}

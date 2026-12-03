@@ -4,24 +4,28 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { ArrowUpRight, Check, ChevronLeft, ChevronRight, MessageCircle, X } from "lucide-react";
-import { getProductWhatsAppMessage } from "@/src/lib/whatsapp";
+import { getProductCode } from "@/src/lib/products";
+import { generateWhatsAppLink, getProductWhatsAppMessage } from "@/src/lib/whatsapp";
 
 type GalleryProduct = {
   id: string;
   slug: string;
   name: string;
   description: string;
+  includedGarments: string | null;
+  fabricComposition: string | null;
+  fit: string | null;
   priceGhs: number;
   inStock: boolean;
   category: { name: string };
-  images: { id: string; url: string; isMain: boolean; colorId: string | null }[];
+  images: { id: string; url: string; isMain: boolean; label: string | null; colorId: string | null }[];
   colors: { id: string; name: string; hexCode: string | null }[];
   sizes: { id: string; name: string }[];
 };
 
 function GalleryPost({ product, index, total }: { product: GalleryProduct; index: number; total: number }) {
   const [selectedColorId, setSelectedColorId] = useState(product.colors[0]?.id ?? "");
-  const [selectedSize, setSelectedSize] = useState(product.sizes[0]?.name ?? "");
+  const [selectedSize, setSelectedSize] = useState("");
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
@@ -32,13 +36,25 @@ function GalleryPost({ product, index, total }: { product: GalleryProduct; index
   const generalImages = product.images.filter((image) => image.colorId === null);
   const images = colorImages.length > 0 ? [...colorImages, ...generalImages] : product.images;
   const activeImage = images[Math.min(activeImageIndex, Math.max(images.length - 1, 0))];
-  const whatsappUrl = getProductWhatsAppMessage(
-    product.name,
-    selectedColor?.name ?? "Standard",
-    selectedSize || "Standard",
-    1,
-    product.priceGhs,
+  const whatsappUrl = selectedSize
+    ? getProductWhatsAppMessage(
+        product.name,
+      selectedColor?.name ?? "Not confirmed",
+        selectedSize,
+        1,
+        product.priceGhs,
+      {
+        productCode: getProductCode(product.slug),
+        includedGarments: product.includedGarments,
+        fabricComposition: product.fabricComposition,
+        fit: product.fit,
+      },
+      )
+    : "";
+  const sizingHelpUrl = generateWhatsAppLink(
+    `Hello C&G Classic, I need sizing help choosing a size for ${product.name}. My chest measurement is [add measurement] and my trouser-waist measurement is [add measurement].`,
   );
+  const canOrder = product.inStock && Boolean(selectedSize);
 
   function changeImage(direction: -1 | 1) {
     if (images.length < 2) return;
@@ -71,7 +87,7 @@ function GalleryPost({ product, index, total }: { product: GalleryProduct; index
           <Image
             key={activeImage.id}
             src={activeImage.url}
-            alt={`${product.name}${selectedColor ? ` in ${selectedColor.name}` : ""}, photo ${activeImageIndex + 1}`}
+            alt={activeImage.label ? `${product.name}, ${activeImage.label}` : `${product.name}${selectedColor ? ` in ${selectedColor.name}` : ""}, photo ${activeImageIndex + 1}`}
             fill
             priority={index === 0}
             unoptimized
@@ -92,6 +108,11 @@ function GalleryPost({ product, index, total }: { product: GalleryProduct; index
             <span className="absolute bottom-3 right-3 bg-[#f5f3ee]/90 px-3 py-2 text-[9px] tracking-[0.12em]">{activeImageIndex + 1} / {images.length}</span>
           </>
         )}
+        {activeImage?.label && (
+          <span className="absolute bottom-3 left-3 bg-[#f5f3ee]/90 px-3 py-2 text-[9px] uppercase tracking-[0.12em]">
+            {activeImage.label}
+          </span>
+        )}
       </div>
 
       {images.length > 1 && (
@@ -108,9 +129,16 @@ function GalleryPost({ product, index, total }: { product: GalleryProduct; index
       <div className="pt-4">
         <p className="text-[13px] tracking-[0.04em]">GH₵ {product.priceGhs.toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
         <p className="mt-2 text-[11px] leading-5 text-black/55">{product.description}</p>
+        <p className="mt-2 text-[9px] uppercase tracking-[0.12em] text-black/40">Product code: {getProductCode(product.slug)}</p>
+        {(product.includedGarments || product.fabricComposition || product.fit) && (
+          <dl className="mt-2 space-y-1 text-[10px] leading-5 text-black/55">
+            {product.includedGarments && <div><dt className="inline font-medium">Included: </dt><dd className="inline">{product.includedGarments}</dd></div>}
+            {product.fabricComposition && <div><dt className="inline font-medium">Fabric composition: </dt><dd className="inline">{product.fabricComposition}</dd></div>}
+            {product.fit && <div><dt className="inline font-medium">Fit: </dt><dd className="inline">{product.fit}</dd></div>}
+          </dl>
+        )}
 
-        {(product.colors.length > 0 || product.sizes.length > 0) && (
-          <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-8">
+        <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-8">
             {product.colors.length > 0 && (
               <fieldset>
                 <legend className="mb-2 text-[9px] uppercase tracking-[0.15em] text-black/50">Colour <span className="text-black">{selectedColor?.name}</span></legend>
@@ -125,7 +153,9 @@ function GalleryPost({ product, index, total }: { product: GalleryProduct; index
             )}
             {product.sizes.length > 0 && (
               <fieldset>
-                <legend className="mb-2 text-[9px] uppercase tracking-[0.15em] text-black/50">Size <span className="text-black">{selectedSize}</span></legend>
+                <legend className="mb-2 text-[9px] uppercase tracking-[0.15em] text-black/50">
+                  {selectedSize ? <>Selected size <span className="text-black">{selectedSize}</span></> : "Choose your size"}
+                </legend>
                 <div className="flex flex-wrap gap-2">
                   {product.sizes.map((size) => (
                     <button key={size.id} type="button" onClick={() => setSelectedSize(size.name)} aria-pressed={selectedSize === size.name} className={`flex h-8 min-w-8 items-center justify-center border px-2 text-[9px] transition ${selectedSize === size.name ? "border-[#a88851] bg-[#171717] text-white" : "border-black/15 hover:border-[#a88851]"}`}>
@@ -135,12 +165,18 @@ function GalleryPost({ product, index, total }: { product: GalleryProduct; index
                 </div>
               </fieldset>
             )}
-          </div>
-        )}
+            <div className="text-[9px] leading-5 text-black/50">
+              <p>Sizes are catalogue labels; the sizing system and chest/waist measurements are being confirmed.</p>
+              <a href={sizingHelpUrl} target="_blank" rel="noopener noreferrer" className="inline-block text-[#927447] underline underline-offset-4">
+                I need sizing help
+              </a>
+            </div>
+            {product.sizes.length === 0 && <p className="text-[9px] text-black/50">No sizes are listed for this suit yet.</p>}
+        </div>
 
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <a href={product.inStock ? whatsappUrl : undefined} target={product.inStock ? "_blank" : undefined} rel={product.inStock ? "noopener noreferrer" : undefined} aria-disabled={!product.inStock} className={`inline-flex min-h-11 items-center justify-center gap-2 px-5 py-3 text-[9px] font-medium uppercase tracking-[0.14em] transition ${product.inStock ? "bg-[#171717] text-white hover:bg-[#8d7041]" : "pointer-events-none bg-black/10 text-black/45"}`}>
-            <MessageCircle size={15} /> {product.inStock ? "Order via WhatsApp" : "Currently unavailable"}
+          <a href={canOrder ? whatsappUrl : undefined} target={canOrder ? "_blank" : undefined} rel={canOrder ? "noopener noreferrer" : undefined} aria-disabled={!canOrder} className={`inline-flex min-h-11 items-center justify-center gap-2 px-5 py-3 text-[9px] font-medium uppercase tracking-[0.14em] transition ${canOrder ? "bg-[#171717] text-white hover:bg-[#8d7041]" : "pointer-events-none bg-black/10 text-black/45"}`}>
+            <MessageCircle size={15} /> {!product.inStock ? "Currently unavailable" : selectedSize ? "Order via WhatsApp" : "Choose your size to order"}
           </a>
           <Link href={`/shop/${product.slug}`} className="inline-flex items-center gap-1 text-[9px] uppercase tracking-[0.14em] text-black/50 underline underline-offset-4 transition hover:text-[#927447]">Full details <ArrowUpRight size={13} /></Link>
         </div>

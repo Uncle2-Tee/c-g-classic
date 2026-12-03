@@ -9,7 +9,7 @@ type ProductCardProduct = {
   inStock: boolean;
   isNew: boolean;
   isFeatured: boolean;
-  category: { name: string };
+  garmentType: string;
   images: { url: string; isMain: boolean }[];
 };
 
@@ -65,7 +65,7 @@ export default function ProductCard({ product }: { product: ProductCardProduct }
           </span>
         </div>
         <div className="pt-4">
-          <p className="text-[9px] uppercase tracking-[0.17em] text-[#927447]">{product.category.name}</p>
+          <p className="text-[9px] uppercase tracking-[0.17em] text-[#927447]">{product.garmentType}</p>
           <div className="mt-2 flex items-start justify-between gap-3">
             <h2 className="font-serif text-[19px] leading-6 tracking-[-0.015em] sm:text-[21px]">{product.name}</h2>
             <span className="shrink-0 pt-1 text-[12px] text-black/70">GH₵ {price}</span>

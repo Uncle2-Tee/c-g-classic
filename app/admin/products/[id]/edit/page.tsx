@@ -18,7 +18,13 @@ export default async function EditProductPage({ params }: { params: { id: string
     {categories.length === 0 ? <p role="alert" className="border border-red-200 bg-red-50 p-4 text-sm text-red-800">Could not load categories. Check the database and refresh.</p> : <ProductForm categories={categories} initialProduct={{
       id: product.id,
       name: product.name,
+      slug: product.slug,
+      garmentType: product.garmentType,
       description: product.description,
+      includedGarments: product.includedGarments,
+      fabricComposition: product.fabricComposition,
+      fit: product.fit,
+      countryOfManufacture: product.countryOfManufacture,
       priceGhs: product.priceGhs.toString(),
       categoryId: product.categoryId,
       isFeatured: product.isFeatured,
@@ -26,7 +32,10 @@ export default async function EditProductPage({ params }: { params: { id: string
       inStock: product.inStock,
       colors: product.colors.map(({ name, hexCode }) => ({ name, hexCode: hexCode ?? "" })),
       sizes: product.sizes.map(({ name }) => name),
-      images: product.images.map((image) => ({ url: image.url, publicId: image.publicId ?? undefined, isMain: image.isMain, colorName: image.color?.name })),
+      images: product.images.map((image) => ({ url: image.url, publicId: image.publicId ?? undefined, isMain: image.isMain, colorName: image.color?.name, label: image.label ?? undefined })),
+      video: product.videoUrl && product.videoPublicId
+        ? { url: product.videoUrl, publicId: product.videoPublicId }
+        : null,
     }} />}
   </div></AdminShell>;
 }

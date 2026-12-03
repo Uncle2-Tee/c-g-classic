@@ -4,25 +4,31 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState, type TouchEvent } from "react";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, MessageCircle, ShieldCheck } from "lucide-react";
-import { getProductWhatsAppMessage } from "@/src/lib/whatsapp";
+import { generateWhatsAppLink, getProductWhatsAppMessage } from "@/src/lib/whatsapp";
 import SiteHeader from "@/src/components/SiteHeader";
 
 type ProductDetail = {
   id: string;
   slug: string;
+  productCode: string;
   name: string;
   description: string;
+  includedGarments: string | null;
+  fabricComposition: string | null;
+  fit: string | null;
+  countryOfManufacture: string | null;
   priceGhs: number;
   inStock: boolean;
-  category: string;
+  garmentType: string;
+  videoUrl: string | null;
   colors: { id: string; name: string; hexCode: string | null }[];
   sizes: { id: string; name: string }[];
-  images: { id: string; url: string; isMain: boolean; colorId: string | null }[];
+  images: { id: string; url: string; isMain: boolean; label: string | null; colorId: string | null }[];
 };
 
 export default function ProductDetailClient({ product }: { product: ProductDetail }) {
   const [selectedColorId, setSelectedColorId] = useState(product.colors[0]?.id ?? "");
-  const [selectedSize, setSelectedSize] = useState(product.sizes[0]?.name ?? "");
+  const [selectedSize, setSelectedSize] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
@@ -40,12 +46,24 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-  const whatsappUrl = getProductWhatsAppMessage(
-    product.name,
-    selectedColor?.name ?? "Standard",
-    selectedSize || "Standard",
-    quantity,
-    product.priceGhs,
+  const whatsappUrl = selectedSize
+    ? getProductWhatsAppMessage(
+        product.name,
+        selectedColor?.name ?? "Not confirmed",
+        selectedSize,
+        quantity,
+        product.priceGhs,
+        {
+          productCode: product.productCode,
+          includedGarments: product.includedGarments,
+          fabricComposition: product.fabricComposition,
+          fit: product.fit,
+          countryOfManufacture: product.countryOfManufacture,
+        },
+      )
+    : "";
+  const sizingHelpUrl = generateWhatsAppLink(
+    `Hello C&G Classic, I need sizing help choosing a size for ${product.name}. My chest measurement is [add measurement] and my trouser-waist measurement is [add measurement].`,
   );
 
   function changeColor(colorId: string) {
@@ -73,7 +91,7 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
         <nav aria-label="Breadcrumb" className="mb-7 flex items-center gap-2 text-[9px] uppercase tracking-[0.16em] text-black/45">
           <Link href="/shop" className="transition hover:text-[#927447]">Collection</Link>
           <ChevronRight size={12} />
-          <span className="text-[#927447]">{product.category}</span>
+          <span className="text-[#927447]">{product.garmentType}</span>
         </nav>
 
         <div className="grid gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
@@ -87,7 +105,7 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
                 <Image
                   key={activeImage.id}
                   src={activeImage.url}
-                  alt={`${product.name}${selectedColor ? ` in ${selectedColor.name}` : ""}`}
+                  alt={activeImage.label ? `${product.name}, ${activeImage.label}` : `${product.name}${selectedColor ? ` in ${selectedColor.name}` : ""}`}
                   fill
                   priority
                   unoptimized
@@ -106,6 +124,11 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
                     <ChevronRight size={18} />
                   </button>
                 </>
+              )}
+              {activeImage?.label && (
+                <span className="absolute bottom-4 left-4 bg-[#f5f3ee]/90 px-3 py-2 text-[9px] uppercase tracking-[0.12em]">
+                  {activeImage.label}
+                </span>
               )}
               <span className="absolute bottom-4 right-4 bg-[#f5f3ee]/90 px-3 py-2 text-[9px] tracking-[0.12em]">
                 {currentImages.length ? `${activeImageIndex + 1} / ${currentImages.length}` : "C&G Classic"}
@@ -127,13 +150,38 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
                 ))}
               </div>
             )}
+            {product.videoUrl && (
+              <section className="mt-5">
+                <h2 className="mb-2 text-[9px] uppercase tracking-[0.17em] text-black/50">Try-on video</h2>
+                <video controls playsInline preload="metadata" className="aspect-video w-full bg-black">
+                  <source src={product.videoUrl} type="video/mp4" />
+                </video>
+              </section>
+            )}
           </section>
 
           <section className="lg:sticky lg:top-8 lg:self-start">
-            <p className="text-[9px] uppercase tracking-[0.2em] text-[#927447]">{product.category}</p>
+            <p className="text-[9px] uppercase tracking-[0.2em] text-[#927447]">{product.garmentType}</p>
             <h1 className="mt-3 font-serif text-4xl font-normal leading-[1.08] tracking-[-0.035em] sm:text-5xl">{product.name}</h1>
             <p className="mt-4 text-[15px] tracking-[0.04em]">GH₵ {formattedPrice}</p>
+            <p className="mt-2 text-[10px] uppercase tracking-[0.12em] text-black/45">Product code: {product.productCode}</p>
             <p className="mt-6 max-w-[500px] text-[13px] leading-7 text-black/60">{product.description}</p>
+            {(product.includedGarments || product.fabricComposition || product.fit) && (
+              <dl className="mt-5 space-y-2 text-[11px] leading-5 text-black/60">
+                {product.includedGarments && <div><dt className="inline font-medium text-black/75">Included: </dt><dd className="inline">{product.includedGarments}</dd></div>}
+                {product.fabricComposition && <div><dt className="inline font-medium text-black/75">Fabric composition: </dt><dd className="inline">{product.fabricComposition}</dd></div>}
+                {product.fit && <div><dt className="inline font-medium text-black/75">Fit: </dt><dd className="inline">{product.fit}</dd></div>}
+              </dl>
+            )}
+            <p className="mt-3 text-[10px] leading-5 text-black/50">
+              <span className="font-medium text-black/65">Country of manufacture: </span>
+              {product.countryOfManufacture ?? "Not yet confirmed. Contact us before ordering."}
+            </p>
+            {(!product.fabricComposition || !product.fit) && (
+              <p className="mt-3 text-[10px] leading-5 text-black/45">
+                Fabric composition and fit details are only shown when verified. Contact us to confirm.
+              </p>
+            )}
 
             {product.colors.length > 0 && (
               <fieldset className="mt-8">
@@ -155,11 +203,12 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
                 </div>
               </fieldset>
             )}
+            {product.colors.length === 0 && <p className="mt-4 text-[10px] text-black/50">Colour details are not confirmed.</p>}
 
             {product.sizes.length > 0 && (
               <fieldset className="mt-7">
                 <legend className="mb-3 text-[9px] uppercase tracking-[0.17em] text-black/50">
-                  Size <span className="ml-1 text-black">{selectedSize}</span>
+                  {selectedSize ? <>Selected size <span className="ml-1 text-black">{selectedSize}</span></> : "Choose your size"}
                 </legend>
                 <div className="flex flex-wrap gap-2">
                   {product.sizes.map((size) => (
@@ -176,6 +225,15 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
                 </div>
               </fieldset>
             )}
+            <div className="mt-3 text-[10px] leading-5 text-black/50">
+              <p>Sizes are catalogue labels; the sizing system and chest/trouser-waist measurements are not yet confirmed.</p>
+              <a href={sizingHelpUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-[#927447] underline underline-offset-4">
+                I need sizing help
+              </a>
+            </div>
+            {product.sizes.length === 0 && (
+              <p className="mt-3 text-[10px] text-black/50">No sizes are listed for this suit yet. Ask us for help before ordering.</p>
+            )}
 
             <div className="mt-7 flex items-center justify-between border-y border-black/10 py-4">
               <span className="text-[9px] uppercase tracking-[0.17em] text-black/50">Quantity</span>
@@ -188,14 +246,23 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
 
             <div className="mt-7">
               {product.inStock ? (
-                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex min-h-14 w-full items-center justify-center gap-3 bg-[#171717] px-5 py-4 text-[10px] font-medium uppercase tracking-[0.16em] text-white transition hover:bg-[#8d7041]">
-                  <MessageCircle size={17} />
-                  Order via WhatsApp · GH₵ {(product.priceGhs * quantity).toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </a>
+                selectedSize ? (
+                  <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex min-h-14 w-full items-center justify-center gap-3 bg-[#171717] px-5 py-4 text-[10px] font-medium uppercase tracking-[0.16em] text-white transition hover:bg-[#8d7041]">
+                    <MessageCircle size={17} />
+                    Order via WhatsApp · GH₵ {(product.priceGhs * quantity).toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </a>
+                ) : (
+                  <button type="button" disabled className="flex min-h-14 w-full cursor-not-allowed items-center justify-center gap-3 bg-black/10 px-5 py-4 text-[10px] font-medium uppercase tracking-[0.16em] text-black/45">
+                    Choose your size to order
+                  </button>
+                )
               ) : (
                 <div className="flex min-h-14 w-full items-center justify-center border border-black/15 px-5 py-4 text-[10px] uppercase tracking-[0.16em] text-black/50">Currently unavailable</div>
               )}
-              <p className="mt-3 text-center text-[10px] leading-5 text-black/45">We’ll confirm availability and delivery details with you on WhatsApp.</p>
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 text-center text-[10px] leading-5 text-black/45">
+                <span>We’ll confirm availability and delivery details on WhatsApp.</span>
+                <Link href="/delivery-exchanges" className="text-[#927447] underline underline-offset-4">Delivery &amp; Exchanges</Link>
+              </div>
             </div>
 
             <div className="mt-8 grid gap-3 border-t border-black/10 pt-5 text-[10px] text-black/55 sm:grid-cols-2">

@@ -9,7 +9,9 @@ type ProductImageInput = {
   publicId: string;
   isMain?: boolean;
   colorName?: string;
+  label?: string;
 };
+type ProductVideoInput = { url?: string; publicId?: string };
 
 function slugify(value: string) {
   return value
@@ -28,7 +30,12 @@ export async function POST(request: NextRequest) {
 
   let body: {
     name?: string;
+    garmentType?: string;
     description?: string;
+    includedGarments?: string;
+    fabricComposition?: string;
+    fit?: string;
+    countryOfManufacture?: string;
     priceGhs?: string | number;
     categoryId?: string;
     isFeatured?: boolean;
@@ -37,6 +44,7 @@ export async function POST(request: NextRequest) {
     colors?: { name?: string; hexCode?: string }[];
     sizes?: string[];
     images?: ProductImageInput[];
+    video?: ProductVideoInput | null;
   };
 
   try {
@@ -46,7 +54,12 @@ export async function POST(request: NextRequest) {
   }
 
   const name = body.name?.trim();
+  const garmentType = body.garmentType?.trim();
   const description = body.description?.trim();
+  const includedGarments = body.includedGarments?.trim() || null;
+  const fabricComposition = body.fabricComposition?.trim() || null;
+  const fit = body.fit?.trim() || null;
+  const countryOfManufacture = body.countryOfManufacture?.trim() || null;
   const categoryId = body.categoryId?.trim();
   const priceText = String(body.priceGhs ?? "").trim();
   const colors = (body.colors ?? [])
@@ -54,12 +67,22 @@ export async function POST(request: NextRequest) {
     .filter((color) => color.name);
   const sizes = [...new Set((body.sizes ?? []).map((size) => size.trim()).filter(Boolean))];
   const images = body.images ?? [];
+  const video = body.video ?? null;
 
   if (!name || name.length > 160) {
     return NextResponse.json({ error: "Enter a product name under 160 characters." }, { status: 400 });
   }
+  if (!garmentType || garmentType.length > 100) {
+    return NextResponse.json({ error: "Enter a garment type under 100 characters." }, { status: 400 });
+  }
   if (!description) {
     return NextResponse.json({ error: "Enter a product description." }, { status: 400 });
+  }
+  if ([includedGarments, fabricComposition, fit].some((value) => value && value.length > 500)) {
+    return NextResponse.json({ error: "Product details must be under 500 characters each." }, { status: 400 });
+  }
+  if (countryOfManufacture && countryOfManufacture.length > 100) {
+    return NextResponse.json({ error: "Country of manufacture must be under 100 characters." }, { status: 400 });
   }
   if (!categoryId) {
     return NextResponse.json({ error: "Choose a category." }, { status: 400 });
@@ -69,6 +92,9 @@ export async function POST(request: NextRequest) {
   }
   if (images.length > 20 || images.some((image) => !image.url || !image.publicId || !image.publicId.startsWith("cg-classic/products/"))) {
     return NextResponse.json({ error: "Upload valid product images before publishing." }, { status: 400 });
+  }
+  if (video && (!video.url?.startsWith("https://res.cloudinary.com/") || !video.publicId?.startsWith("cg-classic/products/"))) {
+    return NextResponse.json({ error: "Upload a valid Cloudinary product video before publishing." }, { status: 400 });
   }
 
   try {
@@ -85,13 +111,20 @@ export async function POST(request: NextRequest) {
       const product = await tx.product.create({
         data: {
           name,
+          garmentType,
           slug,
           description,
+          includedGarments,
+          fabricComposition,
+          fit,
+          countryOfManufacture,
           priceGhs: new Prisma.Decimal(priceText),
           categoryId,
           isFeatured: body.isFeatured === true,
           isNew: body.isNew !== false,
           inStock: body.inStock !== false,
+          videoUrl: video?.url ?? null,
+          videoPublicId: video?.publicId ?? null,
           colors: { create: colors },
           sizes: { create: sizes.map((size) => ({ name: size })) },
         },
@@ -104,6 +137,7 @@ export async function POST(request: NextRequest) {
           data: images.map((image, index) => ({
             url: image.url,
             publicId: image.publicId,
+            label: image.label?.trim() || null,
             isMain: image.isMain === true || (index === 0 && !images.some((item) => item.isMain)),
             productId: product.id,
             colorId: image.colorName ? colorIds.get(image.colorName.toLowerCase()) ?? null : null,

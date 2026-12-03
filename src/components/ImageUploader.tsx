@@ -7,12 +7,14 @@ export type UploadedProductImage = {
   publicId?: string;
   isMain: boolean;
   colorName?: string;
+  label?: string;
 };
 
 type ImageItem = {
   id: string;
   file?: File;
   name: string;
+  label: string;
   preview: string;
   status: "uploading" | "uploaded" | "error";
   progress: number;
@@ -35,6 +37,7 @@ export default function ImageUploader({
   const [items, setItems] = useState<ImageItem[]>(() => initialImages.map((image, index) => ({
     id: `existing-${index}-${image.publicId}`,
     name: image.publicId?.split("/").pop() || `Product photo ${index + 1}`,
+    label: image.label ?? "",
     preview: image.url,
     status: "uploaded",
     progress: 100,
@@ -106,7 +109,7 @@ export default function ImageUploader({
         ...entry,
         status: "uploaded" as const,
         progress: 100,
-        uploaded: { url: result.secure_url, publicId: result.public_id, isMain: false },
+        uploaded: { url: result.secure_url, publicId: result.public_id, isMain: false, label: item.label || undefined },
       } : entry));
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : "Upload failed. Try again.";
@@ -126,7 +129,7 @@ export default function ImageUploader({
     let added = [...items];
     for (const file of accepted) {
       if (added.length >= 20) { setError("You can add up to 20 product photos."); break; }
-      const item: ImageItem = { id: crypto.randomUUID(), file, name: file.name, preview: URL.createObjectURL(file), status: "uploading", progress: 0 };
+      const item: ImageItem = { id: crypto.randomUUID(), file, name: file.name, label: "", preview: URL.createObjectURL(file), status: "uploading", progress: 0 };
       added = [...added, item];
       itemsRef.current = added;
       setItems(added);
@@ -153,6 +156,14 @@ export default function ImageUploader({
       : entry));
   }
 
+  function setPhotoLabel(item: ImageItem, label: string) {
+    update(items.map((entry) => entry.id === item.id ? {
+      ...entry,
+      label,
+      uploaded: entry.uploaded ? { ...entry.uploaded, label: label || undefined } : undefined,
+    } : entry));
+  }
+
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -171,6 +182,14 @@ export default function ImageUploader({
             <p className="truncate text-xs text-[#58554f]" title={item.name}>{item.name}</p>
             {item.status === "error" && <div className="space-y-2"><p className="text-xs text-red-700">{item.error}</p><button type="button" onClick={() => void upload(item)} className="text-xs underline">Retry upload</button></div>}
             {item.status === "uploaded" && <>
+              <select aria-label={`Photo view for ${item.name}`} value={item.label} onChange={(event) => setPhotoLabel(item, event.target.value)} className="w-full border border-[#e7e3db] bg-white px-2 py-2 text-xs">
+                <option value="">Choose photo view</option>
+                <option value="Full outfit">Full outfit</option>
+                <option value="Jacket open over waistcoat">Jacket open over waistcoat</option>
+                <option value="Back view">Back view</option>
+                <option value="Fabric close-up">Fabric close-up</option>
+                <option value="Other detail">Other detail</option>
+              </select>
               <button type="button" onClick={() => setMain(item)} className={`w-full border px-2 py-2 text-[9px] uppercase tracking-wider ${item.uploaded?.isMain ? "border-[#a88851] bg-[#f6f1e7]" : "border-[#e7e3db]"}`}>{item.uploaded?.isMain ? "Main photo" : "Set as main photo"}</button>
               {colors.length > 0 && <select aria-label={`Photo colour for ${item.name}`} value={item.uploaded?.colorName ?? ""} onChange={(event) => setColor(item, event.target.value)} className="w-full border border-[#e7e3db] bg-white px-2 py-2 text-xs"><option value="">All colours</option>{colors.map((color) => <option key={color} value={color}>{color}</option>)}</select>}
             </>}

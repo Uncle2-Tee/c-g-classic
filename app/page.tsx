@@ -10,7 +10,7 @@ const heroImage =
 
 export default function Home() {
   const whatsappLink = generateWhatsAppLink(
-    "Hello, I would like to know more about the C&G Classic collection.",
+    "Hello C&G Classic, I’d like to book a fitting at your Madina shop. I’m interested in [suit or occasion], and my preferred day is [day].",
   );
 
   return (
@@ -34,7 +34,7 @@ export default function Home() {
         <div className="relative z-10 flex min-h-[calc(100vh-76px)] flex-col justify-end px-6 pb-12 pt-16 text-white sm:px-10 sm:pb-16 lg:min-h-0 lg:justify-center lg:px-16 lg:py-20 lg:text-[#171717]">
           <p className="mb-7 flex items-center gap-3 text-[10px] uppercase tracking-[0.28em] text-[#f0dfb8] lg:text-[#927447]">
             <span className="h-px w-8 bg-[#a88851]" />
-            Tailored in Ghana
+            Featuring Turkish tailored suits
           </p>
           <h1 className="max-w-[620px] font-serif text-[52px] font-normal leading-[0.99] tracking-[-0.045em] sm:text-[68px] lg:text-[76px]">
             A sharper way
@@ -42,14 +42,14 @@ export default function Home() {
             to <span className="italic text-[#f0dfb8] lg:text-[#9b7a49]">show up.</span>
           </h1>
           <p className="mt-7 max-w-[410px] text-[14px] leading-7 text-white/80 sm:text-[15px] lg:text-black/60">
-            Premium suits for the moments that matter and the everyday in between. Find your fit at C&G Classic.
+            Explore a curated collection of suits, including Turkish tailored suits, and book a fitting at our Madina shop.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link
               href="/shop"
               className="group inline-flex items-center gap-5 bg-[#171717] px-6 py-4 text-[10px] font-medium uppercase tracking-[0.17em] text-white transition hover:bg-[#8d7041]"
             >
-              Explore collections
+              Shop Suits
               <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
             </Link>
             <a
@@ -59,7 +59,7 @@ export default function Home() {
               className="inline-flex items-center gap-2 px-4 py-4 text-[10px] font-medium uppercase tracking-[0.16em] text-white/90 transition hover:text-[#f0dfb8] lg:text-black/65 lg:hover:text-[#8d7041]"
             >
               <MessageCircle size={15} />
-              Ask us on WhatsApp
+              Book a Fitting in Madina
             </a>
           </div>
         </div>

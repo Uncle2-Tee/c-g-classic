@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function VisitPage() {
   const whatsappLink = generateWhatsAppLink(
-    "Hello, I would like to get in touch with C&G Classic.",
+    "Hello C&G Classic, I’d like to book a fitting at your Madina shop. I’m interested in [suit or occasion], and my preferred day is [day].",
   );
 
   return (
@@ -33,15 +33,21 @@ export default function VisitPage() {
             <div>
               <p className="text-[9px] uppercase tracking-[0.2em] text-[#c4a36d]">Visit the store</p>
               <p className="mt-3 text-[14px] text-white/85">Madina, Rawlings Circle</p>
-              <p className="mt-2 text-[12px] text-white/55">Accra, Ghana · Open 24 hours</p>
+              <p className="mt-2 text-[12px] leading-5 text-white/55">
+                Accra, Ghana. Customer messages also use “New Road, Madina.” The exact entrance and nearest landmark have not been confirmed; please message us before travelling.
+              </p>
               <a
-                href="https://maps.app.goo.gl/8bWhruQ9aTQ8Jwtm9"
+                href="https://maps.app.goo.gl/YtJAGXHfMFLkNmeq7"
                 target="_blank"
                 rel="noreferrer"
                 className="mt-5 inline-flex items-center gap-2 border border-white/30 px-4 py-3 text-[9px] uppercase tracking-[0.14em] transition hover:border-[#c4a36d] hover:text-[#c4a36d]"
               >
                 Get directions <ArrowUpRight size={14} />
               </a>
+              <p className="mt-5 text-[12px] text-white/85">Fitting hours: not yet confirmed</p>
+              <p className="mt-2 text-[12px] leading-5 text-white/55">
+                Request a fitting time before visiting. Our team will confirm availability.
+              </p>
             </div>
 
             <div>
@@ -54,15 +60,18 @@ export default function VisitPage() {
 
             <div>
               <p className="text-[9px] uppercase tracking-[0.2em] text-[#c4a36d]">Message our team</p>
-              <p className="mt-3 text-[14px] text-white/85">Questions about sizing or availability?</p>
+              <p className="mt-3 text-[14px] text-white/85">Need sizing help or want to request a fitting?</p>
               <a
                 href={whatsappLink}
                 target="_blank"
                 rel="noreferrer"
                 className="mt-5 inline-flex items-center gap-2 border border-white/30 px-4 py-3 text-[9px] uppercase tracking-[0.14em] transition hover:border-[#c4a36d] hover:text-[#c4a36d]"
               >
-                <MessageCircle size={14} /> WhatsApp us
+                <MessageCircle size={14} /> Request a fitting
               </a>
+              <p className="mt-3 text-[12px] leading-5 text-white/55">
+                WhatsApp messages can be sent anytime; response times may vary. Messaging availability is separate from in-store fitting hours.
+              </p>
             </div>
           </div>
         </div>

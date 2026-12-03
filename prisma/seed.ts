@@ -88,6 +88,7 @@ async function main() {
   const productData = {
     name: "The Executive Royal Three-Piece Suit",
     slug: "the-executive-royal-three-piece-suit",
+    garmentType: "Three-Piece Suit",
     description:
       "Handcrafted from Italian wool blend fabric, designed for the discerning gentleman who commands the boardroom.",
     priceGhs: new Prisma.Decimal("2850.00"),

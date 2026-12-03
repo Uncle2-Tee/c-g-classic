@@ -3,13 +3,21 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import ImageUploader, { UploadedProductImage } from "@/src/components/ImageUploader";
+import VideoUploader, { UploadedProductVideo } from "@/src/components/VideoUploader";
+import { getProductCode } from "@/src/lib/products";
 
 type CategoryOption = { id: string; name: string };
 type ProductColorInput = { name: string; hexCode: string };
 type InitialProduct = {
   id: string;
   name: string;
+  slug: string;
+  garmentType: string;
   description: string;
+  includedGarments: string | null;
+  fabricComposition: string | null;
+  fit: string | null;
+  countryOfManufacture: string | null;
   priceGhs: string;
   categoryId: string;
   isFeatured: boolean;
@@ -18,17 +26,24 @@ type InitialProduct = {
   colors: ProductColorInput[];
   sizes: string[];
   images: UploadedProductImage[];
+  video: UploadedProductVideo | null;
 };
 
 export default function ProductForm({ categories, initialProduct }: { categories: CategoryOption[]; initialProduct?: InitialProduct }) {
   const router = useRouter();
   const [name, setName] = useState(initialProduct?.name ?? "");
+  const [garmentType, setGarmentType] = useState(initialProduct?.garmentType ?? "Suit");
   const [description, setDescription] = useState(initialProduct?.description ?? "");
+  const [includedGarments, setIncludedGarments] = useState(initialProduct?.includedGarments ?? "");
+  const [fabricComposition, setFabricComposition] = useState(initialProduct?.fabricComposition ?? "");
+  const [fit, setFit] = useState(initialProduct?.fit ?? "");
+  const [countryOfManufacture, setCountryOfManufacture] = useState(initialProduct?.countryOfManufacture ?? "");
   const [priceGhs, setPriceGhs] = useState(initialProduct?.priceGhs ?? "");
   const [categoryId, setCategoryId] = useState(initialProduct?.categoryId ?? categories[0]?.id ?? "");
   const [colors, setColors] = useState<ProductColorInput[]>(initialProduct?.colors.length ? initialProduct.colors : [{ name: "", hexCode: "" }]);
   const [sizesText, setSizesText] = useState(initialProduct?.sizes.join(", ") ?? "38, 40, 42, 44, 46");
   const [images, setImages] = useState<UploadedProductImage[]>(initialProduct?.images ?? []);
+  const [video, setVideo] = useState<UploadedProductVideo | null>(initialProduct?.video ?? null);
   const [isFeatured, setIsFeatured] = useState(initialProduct?.isFeatured ?? false);
   const [isNew, setIsNew] = useState(initialProduct?.isNew ?? true);
   const [inStock, setInStock] = useState(initialProduct?.inStock ?? true);
@@ -48,10 +63,11 @@ export default function ProductForm({ categories, initialProduct }: { categories
         method: initialProduct ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name, description, priceGhs, categoryId, isFeatured, isNew, inStock,
+          name, garmentType, description, includedGarments, fabricComposition, fit, countryOfManufacture, priceGhs, categoryId, isFeatured, isNew, inStock,
           colors: colors.filter((color) => color.name.trim()),
           sizes: sizesText.split(",").map((size) => size.trim()).filter(Boolean),
           images,
+          video,
         }),
       });
       const data = await response.json();
@@ -68,10 +84,19 @@ export default function ProductForm({ categories, initialProduct }: { categories
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div className="space-y-6">
         <label className="block space-y-2"><span className="text-xs font-medium uppercase tracking-wider">Product name</span><input required maxLength={160} value={name} onChange={(event) => setName(event.target.value)} className="w-full border border-[#ddd8cd] bg-white px-4 py-3 text-sm text-[#171717] outline-none placeholder:text-[#89857e] focus:border-[#a88851]" placeholder="e.g. The Executive Three-Piece Suit" /></label>
+        <label className="block space-y-2"><span className="text-xs font-medium uppercase tracking-wider">Garment type</span><input required maxLength={100} value={garmentType} onChange={(event) => setGarmentType(event.target.value)} className="w-full border border-[#ddd8cd] bg-white px-4 py-3 text-sm text-[#171717] outline-none placeholder:text-[#89857e] focus:border-[#a88851]" placeholder="e.g. Tuxedo or Three-Piece Suit" /></label>
         <label className="block space-y-2"><span className="text-xs font-medium uppercase tracking-wider">Description</span><textarea required rows={6} value={description} onChange={(event) => setDescription(event.target.value)} className="w-full resize-y border border-[#ddd8cd] bg-white px-4 py-3 text-sm text-[#171717] outline-none placeholder:text-[#89857e] focus:border-[#a88851]" placeholder="Describe the fabric, cut, and occasion." /></label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block space-y-2"><span className="text-xs font-medium uppercase tracking-wider">Included garments</span><input maxLength={500} value={includedGarments} onChange={(event) => setIncludedGarments(event.target.value)} className="w-full border border-[#ddd8cd] bg-white px-4 py-3 text-sm" placeholder="Jacket and trousers" /></label>
+          <label className="block space-y-2"><span className="text-xs font-medium uppercase tracking-wider">Verified fabric composition</span><input maxLength={500} value={fabricComposition} onChange={(event) => setFabricComposition(event.target.value)} className="w-full border border-[#ddd8cd] bg-white px-4 py-3 text-sm" placeholder="Leave blank until verified" /></label>
+          <label className="block space-y-2"><span className="text-xs font-medium uppercase tracking-wider">Fit</span><input maxLength={500} value={fit} onChange={(event) => setFit(event.target.value)} className="w-full border border-[#ddd8cd] bg-white px-4 py-3 text-sm" placeholder="Leave blank until verified" /></label>
+          <label className="block space-y-2"><span className="text-xs font-medium uppercase tracking-wider">Verified country of manufacture</span><input maxLength={100} value={countryOfManufacture} onChange={(event) => setCountryOfManufacture(event.target.value)} className="w-full border border-[#ddd8cd] bg-white px-4 py-3 text-sm" placeholder="Leave blank until verified" /></label>
+        </div>
         <ImageUploader colors={colors.map((color) => color.name.trim()).filter(Boolean)} onChange={setImages} initialImages={initialProduct?.images} deferExistingDeletes={Boolean(initialProduct)} />
+        <VideoUploader initialVideo={initialProduct?.video} onChange={setVideo} />
       </div>
       <aside className="h-fit space-y-5 border border-[#e7e3db] bg-white p-5">
+        {initialProduct ? <p className="text-xs text-[#77736b]">Product code <span className="ml-1 font-medium text-[#201e1a]">{getProductCode(initialProduct.slug)}</span></p> : <p className="text-xs text-[#77736b]">A product code is generated when you save.</p>}
         <label className="block space-y-2"><span className="text-xs font-medium uppercase tracking-wider">Price (GH₵)</span><input required type="number" min="0.01" step="0.01" value={priceGhs} onChange={(event) => setPriceGhs(event.target.value)} className="w-full border border-[#ddd8cd] px-3 py-3 text-sm" placeholder="2850.00" /></label>
         <label className="block space-y-2"><span className="text-xs font-medium uppercase tracking-wider">Category</span><select required value={categoryId} onChange={(event) => setCategoryId(event.target.value)} className="w-full border border-[#ddd8cd] bg-white px-3 py-3 text-sm"><option value="" disabled>Select a category</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
         <div className="space-y-3 border-t border-[#eeeae2] pt-5">
