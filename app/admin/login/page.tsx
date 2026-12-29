@@ -84,7 +84,7 @@ export default function AdminLoginPage() {
                   onClick={() => setIsPasswordVisible((visible) => !visible)}
                   aria-label={isPasswordVisible ? "Hide password" : "Show password"}
                   aria-pressed={isPasswordVisible}
-                  className="absolute inset-y-0 right-0 flex items-center px-4 text-black/45 transition hover:text-[#927447] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#a88851]"
+                  className="absolute inset-y-0 right-0 flex items-center rounded-full px-4 text-black/45 transition hover:text-[#927447] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#a88851]"
                 >
                   {isPasswordVisible ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -96,7 +96,7 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex h-12 w-full items-center justify-center bg-[#171717] px-5 text-[9px] font-medium uppercase tracking-[0.18em] text-white transition hover:bg-[#8d7041] disabled:cursor-wait disabled:opacity-60"
+              className="flex h-12 w-full items-center justify-center rounded-full bg-[#171717] px-5 text-[9px] font-medium uppercase tracking-[0.18em] text-white transition hover:bg-[#8d7041] disabled:cursor-wait disabled:opacity-60"
             >
               {isSubmitting ? "Signing in…" : "Sign in securely"}
             </button>

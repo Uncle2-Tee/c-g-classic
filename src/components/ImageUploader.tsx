@@ -171,7 +171,7 @@ export default function ImageUploader({
           <h2 className="font-serif text-xl text-[#201e1a]">Product photos</h2>
           <p className="mt-1 text-xs text-[#77736b]">JPG, PNG, or WebP. Up to 10 MB each and 20 photos.</p>
         </div>
-        <button type="button" onClick={() => inputRef.current?.click()} className="border border-[#c8b58e] px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.14em]">Choose photos</button>
+        <button type="button" onClick={() => inputRef.current?.click()} className="rounded-full border border-[#c8b58e] px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.14em]">Choose photos</button>
         <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(event) => { addFiles(event.target.files); event.target.value = ""; }} />
       </div>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}

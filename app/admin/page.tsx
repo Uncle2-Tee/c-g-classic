@@ -89,7 +89,7 @@ export default async function AdminDashboardPage() {
               <h1 className="font-serif text-4xl font-normal tracking-[-0.035em]">Good to see you.</h1>
               <p className="mt-2 text-[12px] text-black/50">Here’s a snapshot of your catalogue.</p>
             </div>
-            <Link href="/shop" className="inline-flex items-center gap-2 border border-black/15 px-4 py-3 text-[9px] uppercase tracking-[0.15em] transition hover:border-[#a88851]">
+            <Link href="/shop" className="inline-flex items-center gap-2 rounded-full border border-black/15 px-5 py-3 text-[9px] uppercase tracking-[0.15em] transition hover:border-[#a88851]">
               View storefront <ArrowUpRight size={14} />
             </Link>
           </div>

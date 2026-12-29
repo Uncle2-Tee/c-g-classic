@@ -121,6 +121,6 @@ export default function ProductForm({ categories, initialProduct }: { categories
       </aside>
     </div>
     {error && <p role="alert" className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
-    <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#e7e3db] pt-5"><p className="text-xs text-[#77736b]">Photos still uploading will not be included until their upload finishes.</p><button disabled={saving || categories.length === 0} className="bg-[#1b1b1a] px-7 py-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-white disabled:cursor-not-allowed disabled:opacity-50">{saving ? "Saving product…" : initialProduct ? "Save changes" : "Save product"}</button></div>
+    <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#e7e3db] pt-5"><p className="text-xs text-[#77736b]">Photos still uploading will not be included until their upload finishes.</p><button disabled={saving || categories.length === 0} className="rounded-full bg-[#1b1b1a] px-7 py-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-white disabled:cursor-not-allowed disabled:opacity-50">{saving ? "Saving product…" : initialProduct ? "Save changes" : "Save product"}</button></div>
   </form>;
 }

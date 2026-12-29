@@ -108,7 +108,7 @@ export default function AdminAccountForm({ currentEmail }: { currentEmail: strin
       <button
         type="submit"
         disabled={isSubmitting}
-        className="h-12 bg-[#171717] px-6 text-[9px] font-medium uppercase tracking-[0.18em] text-white transition hover:bg-[#8d7041] disabled:cursor-wait disabled:opacity-60"
+        className="h-12 rounded-full bg-[#171717] px-6 text-[9px] font-medium uppercase tracking-[0.18em] text-white transition hover:bg-[#8d7041] disabled:cursor-wait disabled:opacity-60"
       >
         {isSubmitting ? "Saving…" : "Update account"}
       </button>

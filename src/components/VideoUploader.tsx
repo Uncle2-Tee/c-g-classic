@@ -113,7 +113,7 @@ export default function VideoUploader({
           <h2 className="font-serif text-xl text-[#201e1a]">Try-on video</h2>
           <p className="mt-1 text-xs text-[#77736b]">One MP4 clip, up to 50 MB. Use natural light and let buyers judge the shade and drape.</p>
         </div>
-        <button type="button" disabled={uploading} onClick={() => inputRef.current?.click()} className="border border-[#c8b58e] px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] disabled:opacity-50">
+        <button type="button" disabled={uploading} onClick={() => inputRef.current?.click()} className="rounded-full border border-[#c8b58e] px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] disabled:opacity-50">
           {uploading ? "Uploading…" : video ? "Replace video" : "Choose video"}
         </button>
         <input ref={inputRef} type="file" accept="video/mp4" className="hidden" onChange={(event) => void upload(event.target.files?.[0])} />
