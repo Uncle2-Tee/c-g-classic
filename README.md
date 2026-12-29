@@ -66,9 +66,9 @@ Environment variables must be set in the hosting dashboard as well as any local 
 
 ## Admin account
 
-After signing in, use **Admin → Account** (`/admin/account`) to update the admin email and/or password. The current password is required to save changes, and a new password must be at least 12 characters. You will be signed out after the update and must sign in again with the updated credentials.
+After signing in, use **Admin → Account** (`/admin/account`) to update the admin email. The current password is required to save the change. You will be signed out after the update and must sign in again with the updated email.
 
-The admin email and password are stored in the database. Changing `ADMIN_EMAIL` or `ADMIN_PASSWORD` in the hosting dashboard does not change an existing login; those variables are used by the seed script to create or update its configured admin account.
+The admin email and password are stored in the database. Changing `ADMIN_EMAIL` or `ADMIN_PASSWORD` in the hosting dashboard does not change an existing login; those variables are used by the seed script to create or update its configured admin account. Password resets are available from `/admin/login` before signing in.
 
 Use **Forgot your password?** on `/admin/login` to send a one-time, 30-minute reset link to `cngclassics1@gmail.com`. Password recovery uses Resend, so configure `RESEND_API_KEY` and a `RESEND_FROM_EMAIL` address on a domain verified with Resend in both local and hosting environments. Apply the database migration with `npx prisma migrate deploy` before using the recovery flow.
 

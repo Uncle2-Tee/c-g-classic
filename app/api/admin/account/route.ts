@@ -25,8 +25,6 @@ export async function PATCH(request: NextRequest) {
   let body: {
     currentPassword?: unknown;
     email?: unknown;
-    newPassword?: unknown;
-    confirmPassword?: unknown;
   };
   try {
     body = await request.json();
@@ -36,8 +34,6 @@ export async function PATCH(request: NextRequest) {
 
   const currentPassword = body.currentPassword;
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  const newPassword = body.newPassword;
-  const confirmPassword = body.confirmPassword;
 
   if (typeof currentPassword !== "string" || !currentPassword) {
     return NextResponse.json({ error: "Enter your current password to confirm changes." }, { status: 400 });
@@ -45,17 +41,6 @@ export async function PATCH(request: NextRequest) {
   if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
   }
-  if (
-    typeof newPassword !== "string" ||
-    typeof confirmPassword !== "string" ||
-    newPassword !== confirmPassword
-  ) {
-    return NextResponse.json({ error: "The new passwords do not match." }, { status: 400 });
-  }
-  if (newPassword && (newPassword.length < 12 || Buffer.byteLength(newPassword, "utf8") > 72)) {
-    return NextResponse.json({ error: "Use a new password of at least 12 characters and no more than 72 bytes." }, { status: 400 });
-  }
-
   try {
     const admin = await prisma.adminUser.findUnique({
       where: { id: session.user.id },
@@ -65,17 +50,13 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: "Your current password is incorrect." }, { status: 403 });
     }
 
-    const passwordChanged = newPassword.length > 0;
-    if (email === admin.email && !passwordChanged) {
-      return NextResponse.json({ error: "Enter a new email address or password." }, { status: 400 });
+    if (email === admin.email) {
+      return NextResponse.json({ error: "Enter a new email address." }, { status: 400 });
     }
 
     const updated = await prisma.adminUser.update({
       where: { id: admin.id },
-      data: {
-        email,
-        ...(passwordChanged ? { password: await bcrypt.hash(newPassword, 12) } : {}),
-      },
+      data: { email },
       select: { email: true },
     });
 

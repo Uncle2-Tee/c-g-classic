@@ -16,7 +16,7 @@ export default async function AdminAccountPage() {
         <div>
           <p className="text-[9px] uppercase tracking-[0.2em] text-[#a88851]">Administrator settings</p>
           <h1 className="mt-2 font-serif text-3xl text-[#201e1a]">Account</h1>
-          <p className="mt-2 text-sm text-[#77736b]">Update the email and password used to sign in.</p>
+          <p className="mt-2 text-sm text-[#77736b]">Update the email used to sign in.</p>
         </div>
         <AdminAccountForm currentEmail={session.user.email ?? ""} />
       </div>

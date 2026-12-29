@@ -6,8 +6,6 @@ import { signOut } from "next-auth/react";
 export default function AdminAccountForm({ currentEmail }: { currentEmail: string }) {
   const [email, setEmail] = useState(currentEmail);
   const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -15,17 +13,12 @@ export default function AdminAccountForm({ currentEmail }: { currentEmail: strin
     event.preventDefault();
     setError("");
 
-    if (newPassword !== confirmPassword) {
-      setError("The new passwords do not match.");
-      return;
-    }
-
     setIsSubmitting(true);
     try {
       const response = await fetch("/api/admin/account", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, currentPassword, newPassword, confirmPassword }),
+        body: JSON.stringify({ email, currentPassword }),
       });
       const result = await response.json();
       if (!response.ok) {
@@ -57,39 +50,6 @@ export default function AdminAccountForm({ currentEmail }: { currentEmail: strin
         />
       </label>
 
-      <div className="border-t border-black/10 pt-5">
-        <h2 className="font-serif text-xl">Change password</h2>
-        <p className="mt-1 text-xs leading-5 text-black/50">Leave both new-password fields blank if you only want to change your email.</p>
-      </div>
-
-      <label className="block">
-        <span className="mb-2 block text-[9px] uppercase tracking-[0.16em] text-black/55">New password</span>
-        <input
-          type="password"
-          name="newPassword"
-          autoComplete="new-password"
-          minLength={12}
-          maxLength={72}
-          value={newPassword}
-          onChange={(event) => setNewPassword(event.target.value)}
-          className="h-12 w-full border border-black/15 bg-transparent px-4 text-[13px] outline-none transition focus:border-[#a88851]"
-        />
-        <span className="mt-2 block text-[11px] text-black/45">Use at least 12 characters.</span>
-      </label>
-
-      <label className="block">
-        <span className="mb-2 block text-[9px] uppercase tracking-[0.16em] text-black/55">Confirm new password</span>
-        <input
-          type="password"
-          name="confirmPassword"
-          autoComplete="new-password"
-          maxLength={72}
-          value={confirmPassword}
-          onChange={(event) => setConfirmPassword(event.target.value)}
-          className="h-12 w-full border border-black/15 bg-transparent px-4 text-[13px] outline-none transition focus:border-[#a88851]"
-        />
-      </label>
-
       <label className="block border-t border-black/10 pt-5">
         <span className="mb-2 block text-[9px] uppercase tracking-[0.16em] text-black/55">Current password (required)</span>
         <input
@@ -112,7 +72,7 @@ export default function AdminAccountForm({ currentEmail }: { currentEmail: strin
       >
         {isSubmitting ? "Saving…" : "Update account"}
       </button>
-      <p className="text-[11px] leading-5 text-black/45">You’ll be signed out after the update. Sign in again with your updated details.</p>
+      <p className="text-[11px] leading-5 text-black/45">You’ll be signed out after changing your email. Sign in again with your updated email.</p>
     </form>
   );
 }
