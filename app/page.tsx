@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, MapPin, MessageCircle, Scissors, Sparkles } from "lucide-react";
 import SiteFooter from "@/src/components/SiteFooter";
 import SiteHeader from "@/src/components/SiteHeader";
+import RotatingHeroImage from "@/src/components/RotatingHeroImage";
 import { generateWhatsAppLink } from "@/src/lib/whatsapp";
 
 const heroImage =
@@ -21,7 +22,7 @@ export default function Home() {
 
       <section className="relative isolate mx-auto grid min-h-[calc(100vh-76px)] max-w-[1440px] overflow-hidden bg-[#171717] lg:min-h-[650px] lg:grid-cols-[0.86fr_1.14fr] lg:bg-[#f5f3ee]">
         <div className="absolute inset-0 lg:hidden">
-          <Image src={heroImage} alt="" fill priority unoptimized sizes="100vw" className="object-cover object-[62%_center]" />
+          <RotatingHeroImage alt="" className="object-cover object-[62%_center]" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/45 to-black/80" />
         </div>
         <div className="relative z-10 flex min-h-[calc(100vh-76px)] flex-col justify-end px-6 pb-12 pt-16 text-white sm:px-10 sm:pb-16 lg:min-h-0 lg:justify-center lg:px-16 lg:py-20 lg:text-[#171717]">
@@ -34,7 +35,7 @@ export default function Home() {
           </div>
         </div>
         <div className="relative hidden min-h-[650px] overflow-hidden bg-[#dedbd4] lg:block">
-          <Image src={heroImage} alt="A modern tailored suit from C&G Classic" fill priority unoptimized sizes="(max-width: 1024px) 100vw, 58vw" className="object-cover object-center" />
+          <RotatingHeroImage alt="A modern tailored suit from C&G Classic" className="object-cover object-center" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
           <div className="absolute bottom-7 left-6 text-white sm:bottom-10 sm:left-10"><p className="text-[9px] uppercase tracking-[0.25em] text-white/75">The C&G point of view</p><p className="mt-2 font-serif text-2xl sm:text-3xl">Confidence, cut to fit.</p></div>
           <span className="absolute right-5 top-5 rounded-full border border-white/50 px-4 py-2 text-[9px] uppercase tracking-[0.2em] text-white sm:right-8 sm:top-8">Madina · Accra, Ghana</span>
