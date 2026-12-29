@@ -5,6 +5,7 @@ import SiteFooter from "@/src/components/SiteFooter";
 import SiteHeader from "@/src/components/SiteHeader";
 import RotatingHeroImage from "@/src/components/RotatingHeroImage";
 import { generateWhatsAppLink } from "@/src/lib/whatsapp";
+import { prisma } from "@/src/lib/db";
 
 const heroImage =
   "https://images.unsplash.com/photo-1617137984095-74e4e5e3613f?auto=format&fit=crop&w=1800&q=85";
@@ -15,6 +16,19 @@ export default function Home() {
   const whatsappLink = generateWhatsAppLink(
     "Hello C&G Classic, I’d like to book a fitting at your Madina shop. I’m interested in [suit or occasion], and my preferred day is [day].",
   );
+  let heroImages: string[] = [];
+  try {
+    const products = await prisma.product.findMany({
+      where: { inStock: true },
+      orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+      take: 8,
+      include: { images: { orderBy: { isMain: "desc" }, take: 1 } },
+    });
+    heroImages = [...new Set(products.flatMap((product) => product.images.map((image) => image.url)))];
+  } catch (error) {
+    console.error("Could not load homepage hero photos.", error);
+  }
+  if (heroImages.length === 0) heroImages = [heroImage];
 
   return (
     <main className="min-h-screen bg-[#f5f3ee] text-[#171717]">
@@ -22,7 +36,7 @@ export default function Home() {
 
       <section className="relative isolate mx-auto grid min-h-[calc(100vh-76px)] max-w-[1440px] overflow-hidden bg-[#171717] lg:min-h-[650px] lg:grid-cols-[0.86fr_1.14fr] lg:bg-[#f5f3ee]">
         <div className="absolute inset-0 lg:hidden">
-          <RotatingHeroImage alt="" className="object-cover object-[62%_center]" />
+          <RotatingHeroImage images={heroImages} alt="" className="object-cover object-[62%_center]" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/45 to-black/80" />
         </div>
         <div className="relative z-10 flex min-h-[calc(100vh-76px)] flex-col justify-end px-6 pb-12 pt-16 text-white sm:px-10 sm:pb-16 lg:min-h-0 lg:justify-center lg:px-16 lg:py-20 lg:text-[#171717]">
@@ -35,7 +49,7 @@ export default function Home() {
           </div>
         </div>
         <div className="relative hidden min-h-[650px] overflow-hidden bg-[#dedbd4] lg:block">
-          <RotatingHeroImage alt="A modern tailored suit from C&G Classic" className="object-cover object-center" />
+          <RotatingHeroImage images={heroImages} alt="A modern tailored suit from C&G Classic" className="object-cover object-center" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
           <div className="absolute bottom-7 left-6 text-white sm:bottom-10 sm:left-10"><p className="text-[9px] uppercase tracking-[0.25em] text-white/75">The C&G point of view</p><p className="mt-2 font-serif text-2xl sm:text-3xl">Confidence, cut to fit.</p></div>
           <span className="absolute right-5 top-5 rounded-full border border-white/50 px-4 py-2 text-[9px] uppercase tracking-[0.2em] text-white sm:right-8 sm:top-8">Madina · Accra, Ghana</span>

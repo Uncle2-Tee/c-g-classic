@@ -3,40 +3,44 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 
-const images = [
-  "https://images.unsplash.com/photo-1617137984095-74e4e5e3613f?auto=format&fit=crop&w=1800&q=85",
-  "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=1800&q=85",
-  "https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?auto=format&fit=crop&w=1800&q=85",
-];
-
-const lastImageKey = "cg-classic-last-hero-image";
-
 export default function RotatingHeroImage({
+  images,
   alt,
   className,
 }: {
+  images: string[];
   alt: string;
   className: string;
 }) {
-  const [image, setImage] = useState(images[0]);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
-    const previousImage = window.localStorage.getItem(lastImageKey);
-    const choices = images.filter((candidate) => candidate !== previousImage);
-    const nextImage = choices[Math.floor(Math.random() * choices.length)];
-    setImage(nextImage);
-    window.localStorage.setItem(lastImageKey, nextImage);
-  }, []);
+    if (images.length < 2) return;
+
+    const timer = window.setInterval(() => {
+      setActiveIndex((current) => (current + 1) % images.length);
+    }, 6500);
+
+    return () => window.clearInterval(timer);
+  }, [images.length]);
 
   return (
-    <Image
-      src={image}
-      alt={alt}
-      fill
-      priority
-      unoptimized
-      sizes="100vw"
-      className={`${className} transition-opacity duration-500`}
-    />
+    <div className="absolute inset-0 overflow-hidden">
+      {images.map((src, index) => (
+        <Image
+          key={src}
+          src={src}
+          alt={index === activeIndex ? alt : ""}
+          fill
+          priority={index === 0}
+          unoptimized
+          sizes="100vw"
+          aria-hidden={index !== activeIndex}
+          className={`${className} transition-opacity duration-[1400ms] ease-in-out motion-reduce:transition-none ${
+            index === activeIndex ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      ))}
+    </div>
   );
 }
