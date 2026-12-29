@@ -36,7 +36,7 @@ export default async function AdminDashboardPage() {
       <main className="flex min-h-screen items-center justify-center bg-[#f5f3ee] px-5 text-[#171717]">
         <div className="max-w-md text-center">
           <h1 className="font-serif text-3xl">Dashboard unavailable</h1>
-          <p className="mt-3 text-[12px] leading-6 text-black/55">Check the MySQL connection and make sure the Prisma migration has completed.</p>
+          <p className="mt-3 text-[12px] leading-6 text-black/55">Check the Supabase PostgreSQL connection and make sure the Prisma migrations have completed.</p>
           <Link href="/admin/login" className="mt-6 inline-block border-b border-[#a88851] pb-2 text-[9px] uppercase tracking-[0.16em]">Return to sign in</Link>
         </div>
       </main>

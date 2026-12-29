@@ -187,7 +187,7 @@ export default async function ShopPage({
             <p className="text-[9px] uppercase tracking-[0.22em] text-[#927447]">Catalogue connection needed</p>
             <h2 className="mt-4 font-serif text-3xl">Your collection will appear here.</h2>
             <p className="mx-auto mt-3 max-w-[470px] text-[12px] leading-6 text-black/55">
-              Connect MySQL with DATABASE_URL, run the Prisma migration, then seed or add products from the admin dashboard.
+              Connect Supabase PostgreSQL with DATABASE_URL, run the Prisma migrations, then seed or add products from the admin dashboard.
             </p>
           </div>
         ) : products.length === 0 ? (

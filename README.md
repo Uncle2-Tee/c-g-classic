@@ -14,7 +14,7 @@ Premium suit catalogue with WhatsApp ordering and a protected admin area for pro
 
 1. Install Node.js 22 or newer and create a Supabase project.
 2. Copy `.env.example` to `.env` and enter the Supabase PostgreSQL connection string, app secrets, and Cloudinary credentials. Cloudinary is required for product image uploads.
-3. Use the direct Supabase database connection (port `5432`) for Prisma migrations.
+3. Configure `DIRECT_URL` with the direct Supabase database connection (port `5432`) for Prisma migrations. `DATABASE_URL` can use the Supabase pooler (port `6543`) for app runtime.
 4. From the workspace root (`CG-Classic`), run:
 
    ```sh
@@ -40,12 +40,13 @@ This is a full-stack Next.js app. Deploy it to a Node.js host with Next.js suppo
 
 1. Create a Git repository for this project and push it to GitHub, GitLab, or Bitbucket. Do not commit `.env` or any credentials.
 2. In Netlify, import that repository. Netlify detects Next.js automatically. Use the project root as the base directory, `npm run build` as the build command, and leave the publish directory unset.
-3. Create a **Supabase PostgreSQL** database. Configure `DATABASE_URL` with the direct Supabase connection (port `5432`) before applying migrations. A pooled connection (port `6543`) can be used for the application runtime.
+3. Create a **Supabase PostgreSQL** database. Set `DIRECT_URL` to the direct database connection (host `db.<project-ref>.supabase.co`, port `5432`) for Prisma migrations. Set `DATABASE_URL` to the pooled connection (port `6543`) for application runtime, or use the direct connection for both.
 4. Add these environment variables in the hosting dashboard for the production deploy:
 
    | Variable | Value |
    | --- | --- |
-   | `DATABASE_URL` | Supabase PostgreSQL connection URL |
+   | `DATABASE_URL` | Supabase PostgreSQL connection URL (pooled connection recommended for runtime) |
+   | `DIRECT_URL` | Direct Supabase PostgreSQL connection URL for migrations |
    | `NEXTAUTH_URL` | The public site URL, such as `https://your-domain.example` |
    | `NEXTAUTH_SECRET` | A long, random secret unique to production |
    | `ADMIN_EMAIL` | Email address used for the seeded admin login |
@@ -56,7 +57,7 @@ This is a full-stack Next.js app. Deploy it to a Node.js host with Next.js suppo
    | `NEXT_PUBLIC_DEVELOPER_NAME` | Optional public footer credit name |
    | `NEXT_PUBLIC_DEVELOPER_EMAIL` | Optional public footer contact email |
 
-5. Apply the initial schema to the hosted database with `npx prisma migrate deploy`, then create the first admin and default catalogue data with `npm run db:seed`. Run the seed only once for initial setup; it updates the seeded admin password and sample records when run again.
+5. Apply the schema to the hosted database with `npx prisma migrate deploy` using `DIRECT_URL`, then create the first admin and default catalogue data with `npm run db:seed`. Run the seed only once for initial setup; it updates the seeded admin password and sample records when run again.
 6. Trigger the Netlify deploy and open the site URL. Confirm the catalogue, WhatsApp links, `/admin/login`, and an image upload. The admin signs in with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` values used when the seed was run.
 
 Environment variables must be set in the hosting dashboard as well as any local `.env` file. Keep database and Cloudinary secrets server-side; only the two `NEXT_PUBLIC_...` values are intended to be public.
