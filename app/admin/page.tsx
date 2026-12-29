@@ -13,23 +13,47 @@ export default async function AdminDashboardPage() {
   if (!session?.user || session.user.role !== "admin") redirect("/admin/login");
 
   let stats: { products: number; categories: number; available: number; featured: number };
-  let recentProducts: { id: string; name: string; slug: string; createdAt: Date }[];
+  let recentProducts: { id: string; name: string; slug: string; createdAt: string }[];
 
   try {
-    const [products, categories, available, featured, recent] = await Promise.all([
-      prisma.product.count(),
-      prisma.category.count(),
-      prisma.product.count({ where: { inStock: true } }),
-      prisma.product.count({ where: { isFeatured: true } }),
-      prisma.product.findMany({
-        take: 5,
-        orderBy: { createdAt: "desc" },
-        select: { id: true, name: true, slug: true, createdAt: true },
-      }),
-    ]);
+    const [snapshot] = await prisma.$queryRaw<
+      {
+        products: number;
+        categories: number;
+        available: number;
+        featured: number;
+        recentProducts: { id: string; name: string; slug: string; createdAt: string }[];
+      }[]
+    >`SELECT
+      (SELECT COUNT(*)::int FROM "Product") AS products,
+      (SELECT COUNT(*)::int FROM "Category") AS categories,
+      (SELECT COUNT(*)::int FROM "Product" WHERE "inStock" = true) AS available,
+      (SELECT COUNT(*)::int FROM "Product" WHERE "isFeatured" = true) AS featured,
+      COALESCE(
+        (
+          SELECT json_agg(json_build_object(
+            'id', recent."id",
+            'name', recent."name",
+            'slug', recent."slug",
+            'createdAt', recent."createdAt"
+          ))
+          FROM (
+            SELECT "id", "name", "slug", "createdAt"
+            FROM "Product"
+            ORDER BY "createdAt" DESC
+            LIMIT 5
+          ) AS recent
+        ),
+        '[]'::json
+      ) AS "recentProducts"`;
 
-    stats = { products, categories, available, featured };
-    recentProducts = recent;
+    stats = {
+      products: snapshot.products,
+      categories: snapshot.categories,
+      available: snapshot.available,
+      featured: snapshot.featured,
+    };
+    recentProducts = snapshot.recentProducts;
   } catch (error) {
     console.error("Could not load the admin dashboard.", error);
     return (
@@ -96,7 +120,7 @@ export default async function AdminDashboardPage() {
                   <li key={product.id} className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
                     <div>
                       <p className="text-[12px]">{product.name}</p>
-                      <p className="mt-1 text-[9px] uppercase tracking-[0.12em] text-black/40">Added {product.createdAt.toLocaleDateString("en-GH")}</p>
+                      <p className="mt-1 text-[9px] uppercase tracking-[0.12em] text-black/40">Added {new Date(product.createdAt).toLocaleDateString("en-GH")}</p>
                     </div>
                     <Link href={`/shop/${product.slug}`} className="text-[9px] uppercase tracking-[0.14em] text-[#927447] hover:underline">View</Link>
                   </li>
