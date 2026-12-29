@@ -12,7 +12,7 @@ const heroImage =
 const detailImage =
   "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=1000&q=85";
 
-export default function Home() {
+export default async function Home() {
   const whatsappLink = generateWhatsAppLink(
     "Hello C&G Classic, I’d like to book a fitting at your Madina shop. I’m interested in [suit or occasion], and my preferred day is [day].",
   );
