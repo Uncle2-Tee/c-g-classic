@@ -29,6 +29,16 @@ type InitialProduct = {
   video: UploadedProductVideo | null;
 };
 
+function decodeSizeLists(values: string[] = []) {
+  const lists = { EU_suit: [], EU_trouser: [], UK_suit: [], UK_trouser: [] } as Record<string, string[]>;
+  for (const value of values) {
+    const match = /^(EU|UK)\|(suit|trouser)\|(.+)$/.exec(value);
+    if (match) lists[`${match[1]}_${match[2]}`].push(match[3]);
+    else if (value.trim()) lists.EU_suit.push(value.trim());
+  }
+  return lists;
+}
+
 export default function ProductForm({ categories, initialProduct }: { categories: CategoryOption[]; initialProduct?: InitialProduct }) {
   const router = useRouter();
   const [name, setName] = useState(initialProduct?.name ?? "");
@@ -41,7 +51,7 @@ export default function ProductForm({ categories, initialProduct }: { categories
   const [priceGhs, setPriceGhs] = useState(initialProduct?.priceGhs ?? "");
   const [categoryId, setCategoryId] = useState(initialProduct?.categoryId ?? categories[0]?.id ?? "");
   const [colors, setColors] = useState<ProductColorInput[]>(initialProduct?.colors.length ? initialProduct.colors : [{ name: "", hexCode: "" }]);
-  const [sizesText, setSizesText] = useState(initialProduct?.sizes.join(", ") ?? "38, 40, 42, 44, 46");
+  const [sizeLists, setSizeLists] = useState(() => decodeSizeLists(initialProduct?.sizes ?? ["EU|suit|38", "EU|suit|40", "EU|suit|42", "EU|suit|44", "EU|suit|46"]));
   const [images, setImages] = useState<UploadedProductImage[]>(initialProduct?.images ?? []);
   const [video, setVideo] = useState<UploadedProductVideo | null>(initialProduct?.video ?? null);
   const [isFeatured, setIsFeatured] = useState(initialProduct?.isFeatured ?? false);
@@ -65,7 +75,10 @@ export default function ProductForm({ categories, initialProduct }: { categories
         body: JSON.stringify({
           name, garmentType, description, includedGarments, fabricComposition, fit, countryOfManufacture, priceGhs, categoryId, isFeatured, isNew, inStock,
           colors: colors.filter((color) => color.name.trim()),
-          sizes: sizesText.split(",").map((size) => size.trim()).filter(Boolean),
+          sizes: Object.entries(sizeLists).flatMap(([key, values]) => {
+            const [system, garment] = key.split("_");
+            return values.map((size) => size.trim()).filter(Boolean).map((size) => `${system}|${garment}|${size}`);
+          }),
           images,
           video,
         }),
@@ -103,7 +116,7 @@ export default function ProductForm({ categories, initialProduct }: { categories
           <div className="flex items-center justify-between"><span className="text-xs font-medium uppercase tracking-wider">Available colours</span><button type="button" onClick={() => setColors((current) => [...current, { name: "", hexCode: "" }])} className="text-xs underline">Add colour</button></div>
           {colors.map((color, index) => <div key={index} className="flex gap-2"><input value={color.name} onChange={(event) => updateColor(index, "name", event.target.value)} className="min-w-0 flex-1 border border-[#ddd8cd] px-3 py-2 text-xs" placeholder="Navy Blue" aria-label="Colour name" /><input value={color.hexCode} onChange={(event) => updateColor(index, "hexCode", event.target.value)} className="w-24 border border-[#ddd8cd] px-2 py-2 text-xs" placeholder="#10243A" aria-label="Colour hex code" />{colors.length > 1 && <button type="button" onClick={() => setColors((current) => current.filter((_, i) => i !== index))} className="px-1 text-xs text-[#77736b]" aria-label="Remove colour">×</button>}</div>)}
         </div>
-        <label className="block space-y-2"><span className="text-xs font-medium uppercase tracking-wider">Sizes</span><input value={sizesText} onChange={(event) => setSizesText(event.target.value)} className="w-full border border-[#ddd8cd] px-3 py-3 text-sm" placeholder="38, 40, 42, 44" /><span className="block text-[11px] text-[#77736b]">Separate sizes with commas.</span></label>
+        <div className="space-y-3"><span className="block text-xs font-medium uppercase tracking-wider">Available sizes</span><p className="text-[11px] text-[#77736b]">Enter comma-separated options for each size system and garment.</p>{(["EU_suit", "EU_trouser", "UK_suit", "UK_trouser"] as const).map((key) => <label key={key} className="block space-y-1.5"><span className="text-[10px] font-medium uppercase tracking-wider text-black/60">{key.replace("_", " · ")}</span><input value={sizeLists[key].join(", ")} onChange={(event) => setSizeLists((current) => ({ ...current, [key]: event.target.value.split(",").map((size) => size.trim()).filter(Boolean) }))} className="w-full border border-[#ddd8cd] px-3 py-3 text-sm" placeholder={key.endsWith("suit") ? "e.g. 48, 50, 52" : "e.g. 32, 34, 36"} /></label>)}</div>
         <div className="space-y-3 border-t border-[#eeeae2] pt-5">{([[isFeatured, setIsFeatured, "Featured product"], [isNew, setIsNew, "Mark as new"], [inStock, setInStock, "In stock"]] as const).map(([checked, setter, label]) => <label key={label} className="flex items-center gap-3 text-xs"><input type="checkbox" checked={checked} onChange={(event) => setter(event.target.checked)} className="accent-[#a88851]" />{label}</label>)}</div>
       </aside>
     </div>

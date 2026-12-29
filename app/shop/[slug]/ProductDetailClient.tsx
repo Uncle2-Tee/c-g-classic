@@ -26,14 +26,34 @@ type ProductDetail = {
   images: { id: string; url: string; isMain: boolean; label: string | null; colorId: string | null }[];
 };
 
+function readSizes(sizes: { id: string; name: string }[]) {
+  const result: Record<"EU_suit" | "EU_trouser" | "UK_suit" | "UK_trouser", string[]> = {
+    EU_suit: [], EU_trouser: [], UK_suit: [], UK_trouser: [],
+  };
+  for (const { name } of sizes) {
+    const match = /^(EU|UK)\|(suit|trouser)\|(.+)$/.exec(name);
+    if (match) result[`${match[1]}_${match[2]}` as keyof typeof result].push(match[3]);
+    else if (name.trim()) result.EU_suit.push(name.trim());
+  }
+  return result;
+}
+
 export default function ProductDetailClient({ product }: { product: ProductDetail }) {
   const [selectedColorId, setSelectedColorId] = useState(product.colors[0]?.id ?? "");
-  const [selectedSize, setSelectedSize] = useState("");
+  const [sizeSystem, setSizeSystem] = useState<"EU" | "UK">("EU");
+  const [selectedSuitSize, setSelectedSuitSize] = useState("");
+  const [selectedTrouserSize, setSelectedTrouserSize] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
   const selectedColor = product.colors.find((color) => color.id === selectedColorId);
+  const sizeOptions = useMemo(() => readSizes(product.sizes), [product.sizes]);
+  const suitSizes = sizeOptions[`${sizeSystem}_suit`];
+  const trouserSizes = sizeOptions[`${sizeSystem}_trouser`];
+  const selectedSize = selectedSuitSize && selectedTrouserSize
+    ? `${sizeSystem} suit ${selectedSuitSize}, ${sizeSystem} trouser ${selectedTrouserSize}`
+    : "";
   const currentImages = useMemo(() => {
     if (!selectedColorId) return product.images;
     const colorImages = product.images.filter((image) => image.colorId === selectedColorId);
@@ -207,26 +227,18 @@ export default function ProductDetailClient({ product }: { product: ProductDetai
 
             {product.sizes.length > 0 && (
               <fieldset className="mt-7">
-                <legend className="mb-3 text-[9px] uppercase tracking-[0.17em] text-black/50">
-                  {selectedSize ? <>Selected size <span className="ml-1 text-black">{selectedSize}</span></> : "Choose your size"}
-                </legend>
-                <div className="flex flex-wrap gap-2">
-                  {product.sizes.map((size) => (
-                    <button
-                      key={size.id}
-                      type="button"
-                      onClick={() => setSelectedSize(size.name)}
-                      aria-pressed={selectedSize === size.name}
-                      className={`flex h-11 min-w-11 items-center justify-center border px-3 text-[10px] transition ${selectedSize === size.name ? "border-[#a88851] bg-[#171717] text-white" : "border-black/15 hover:border-[#a88851]"}`}
-                    >
-                      {size.name}
-                    </button>
-                  ))}
+                <legend className="mb-3 text-[9px] uppercase tracking-[0.17em] text-black/50">Choose your sizing system</legend>
+                <div className="mb-4 grid grid-cols-2 gap-2">
+                  {(["EU", "UK"] as const).map((system) => <button key={system} type="button" onClick={() => { setSizeSystem(system); setSelectedSuitSize(""); setSelectedTrouserSize(""); }} aria-pressed={sizeSystem === system} className={`rounded-xl border px-4 py-3 text-xs font-medium transition ${sizeSystem === system ? "border-[#a88851] bg-[#171717] text-white" : "border-black/15 bg-white hover:border-[#a88851]"}`}>{system} sizes</button>)}
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block space-y-2"><span className="text-[9px] uppercase tracking-[0.15em] text-black/55">Suit size ({sizeSystem})</span><select value={selectedSuitSize} onChange={(event) => setSelectedSuitSize(event.target.value)} className="w-full rounded-xl border border-black/15 bg-white px-4 py-3 text-sm outline-none focus:border-[#a88851]"><option value="">Select suit size</option>{suitSizes.map((size) => <option key={size} value={size}>{sizeSystem} {size}</option>)}</select></label>
+                  <label className="block space-y-2"><span className="text-[9px] uppercase tracking-[0.15em] text-black/55">Trouser size ({sizeSystem})</span><select value={selectedTrouserSize} onChange={(event) => setSelectedTrouserSize(event.target.value)} className="w-full rounded-xl border border-black/15 bg-white px-4 py-3 text-sm outline-none focus:border-[#a88851]"><option value="">Select trouser size</option>{trouserSizes.map((size) => <option key={size} value={size}>{sizeSystem} {size}</option>)}</select></label>
                 </div>
               </fieldset>
             )}
             <div className="mt-3 text-[10px] leading-5 text-black/50">
-              <p>Sizes are catalogue labels; the sizing system and chest/trouser-waist measurements are not yet confirmed.</p>
+              <p>Choose your suit and trouser sizes separately. Contact us if you need help finding your fit.</p>
               <a href={sizingHelpUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-[#927447] underline underline-offset-4">
                 I need sizing help
               </a>
