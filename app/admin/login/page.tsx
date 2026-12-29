@@ -101,6 +101,11 @@ export default function AdminLoginPage() {
               {isSubmitting ? "Signing in…" : "Sign in securely"}
             </button>
           </form>
+          <div className="mt-5 text-center">
+            <Link href="/admin/forgot-password" className="text-[10px] text-[#927447] underline-offset-4 hover:underline">
+              Forgot your password?
+            </Link>
+          </div>
           <p className="mt-6 text-center text-[10px] leading-5 text-black/40">Administrator access only</p>
         </section>
       </div>

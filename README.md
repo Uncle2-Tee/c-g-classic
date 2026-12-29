@@ -49,6 +49,8 @@ This is a full-stack Next.js app. Deploy it to a Node.js host with Next.js suppo
    | `DIRECT_URL` | Direct Supabase PostgreSQL connection URL for migrations |
    | `NEXTAUTH_URL` | The public site URL, such as `https://your-domain.example` |
    | `NEXTAUTH_SECRET` | A long, random secret unique to production |
+   | `RESEND_API_KEY` | Resend API key used to send administrator password recovery links |
+   | `RESEND_FROM_EMAIL` | Sender address on a domain verified with Resend |
    | `ADMIN_EMAIL` | Email address used for the seeded admin login |
    | `ADMIN_PASSWORD` | Strong, unique password used when creating/resetting the seeded admin |
    | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
@@ -67,6 +69,8 @@ Environment variables must be set in the hosting dashboard as well as any local 
 After signing in, use **Admin → Account** (`/admin/account`) to update the admin email and/or password. The current password is required to save changes, and a new password must be at least 12 characters. You will be signed out after the update and must sign in again with the updated credentials.
 
 The admin email and password are stored in the database. Changing `ADMIN_EMAIL` or `ADMIN_PASSWORD` in the hosting dashboard does not change an existing login; those variables are used by the seed script to create or update its configured admin account.
+
+Use **Forgot your password?** on `/admin/login` to send a one-time, 30-minute reset link to `cngclassics1@gmail.com`. Password recovery uses Resend, so configure `RESEND_API_KEY` and a `RESEND_FROM_EMAIL` address on a domain verified with Resend in both local and hosting environments. Apply the database migration with `npx prisma migrate deploy` before using the recovery flow.
 
 ## Deployment notes
 
