@@ -50,7 +50,7 @@ export default function SiteHeader({ activePath }: { activePath?: string }) {
             href={whatsappLink}
             target="_blank"
             rel="noreferrer"
-            className="hidden items-center gap-2 bg-[#171717] px-5 py-3 text-[10px] font-medium uppercase tracking-[0.16em] text-white transition hover:bg-[#8d7041] sm:flex"
+            className="hidden items-center gap-2 rounded-full bg-[#171717] px-5 py-3 text-[10px] font-medium uppercase tracking-[0.16em] text-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-[#8d7041] sm:flex"
           >
             <MessageCircle size={14} strokeWidth={1.7} />
             WhatsApp us
@@ -59,7 +59,7 @@ export default function SiteHeader({ activePath }: { activePath?: string }) {
           <details className="relative md:hidden">
             <summary
               aria-label="Open navigation menu"
-              className="flex h-10 w-10 cursor-pointer list-none items-center justify-center border border-black/15 [&::-webkit-details-marker]:hidden"
+              className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full border border-black/15 transition hover:border-[#927447] hover:text-[#927447] [&::-webkit-details-marker]:hidden"
             >
               <Menu size={18} strokeWidth={1.5} />
             </summary>
